@@ -22,6 +22,7 @@ Bennett University · Faculty: Dr. Ravi Pratap · Batch 18
   *(Generated directly from `findings.yaml`, `mlflow.db`, `params.yaml`, and live test runs — with architecture, PSI drift, and recency-weight charts)*
 * **Member Tasks & Submission Checklist**: [`docs/G134_Member_Tasks.docx`](docs/G134_Member_Tasks.docx) · [`docs/G134_Member_Tasks.html`](docs/G134_Member_Tasks.html)  
   *(Exact step-by-step checklist, conflict-free commit instructions, form guide, and viva Q&A for every member)*
+* **All-in-One Complete Team Guide (Windows + MacBook + Browser)**: [`docs/G134_Complete_Team_Guide_Windows_and_Mac.docx`](docs/G134_Complete_Team_Guide_Windows_and_Mac.docx) · [`docs/G134_Complete_Team_Guide_Windows_and_Mac.html`](docs/G134_Complete_Team_Guide_Windows_and_Mac.html)
 * **5-Minute Conflict-Free Commit Guides (Windows & MacBook)**:
   * Windows PowerShell: [`docs/G134_Teammates_5Min_PowerShell_Guide.docx`](docs/G134_Teammates_5Min_PowerShell_Guide.docx) · [`docs/G134_Teammates_5Min_PowerShell_Guide.html`](docs/G134_Teammates_5Min_PowerShell_Guide.html)
   * macOS / MacBook Terminal: [`docs/G134_Teammates_5Min_MacBook_Guide.docx`](docs/G134_Teammates_5Min_MacBook_Guide.docx) · [`docs/G134_Teammates_5Min_MacBook_Guide.html`](docs/G134_Teammates_5Min_MacBook_Guide.html)
