@@ -18,8 +18,10 @@ Bennett University · Faculty: Dr. Ravi Pratap · Batch 18
   *(Visual Metro crowd predictor, real-time gate actions, scenario presets, and client validation rule tester)*
 * **Interactive API Documentation (Swagger UI)**: [https://mlops-assignment-nu.vercel.app/docs](https://mlops-assignment-nu.vercel.app/docs)
 * **Service Health Endpoint**: [https://mlops-assignment-nu.vercel.app/health](https://mlops-assignment-nu.vercel.app/health)
-* **Comprehensive Project Report (.docx)**: [`docs/G134_MP290_Comprehensive_Project_Report.docx`](docs/G134_MP290_Comprehensive_Project_Report.docx)  
-  *(Detailed technical documentation with diagrams, team task breakdown, and viva Q&A guide)*
+* **Complete Project Report**: [`docs/G134_MP290_Project_Report.docx`](docs/G134_MP290_Project_Report.docx) · [`docs/G134_MP290_Project_Report.html`](docs/G134_MP290_Project_Report.html)  
+  *(Generated directly from `findings.yaml`, `mlflow.db`, `params.yaml`, and live test runs — with architecture, PSI drift, and recency-weight charts)*
+* **Member Tasks & Submission Checklist**: [`docs/G134_Member_Tasks.docx`](docs/G134_Member_Tasks.docx) · [`docs/G134_Member_Tasks.html`](docs/G134_Member_Tasks.html)  
+  *(Exact step-by-step checklist, conflict-free commit instructions, form guide, and viva Q&A for every member)*
 
 ---
 
@@ -91,7 +93,7 @@ flowchart TD
 | **v1 vs v2 Retraining** | **MAE: 512.36 $\to$ 204.01** | **60.2% error reduction** on untouched check set. |
 | **Promotion Rule Decision** | **Promote v2 to `@champion`** | $204.01 \le 0.92 \times 512.36 = 471.37$ (exceeds the 8% required threshold). |
 | **Holdout Predictions** | **250 / 250 rows** | Complete September predictions generated in `predictions/holdout_predictions.csv`. |
-| **Test Suite** | **16 / 16 PASSED** | Unit, API client, data profiling, and drift monitoring tests all passing. |
+| **Test Suite** | **17 / 17 PASSED** | Unit, API client (`/health`, `/stats`, `/predict`, 422 rules), data profiling, and drift monitoring tests all passing. |
 | **Self-Check Rubric** | **47 / 47 PASSED (100%)** | All 12 handbook rubric sections verified passing via `python -m mp290.selfcheck`. |
 
 ---
@@ -265,11 +267,14 @@ kubectl get pods -l app=mp290-api
 │   └── drift_report.md           # Formatted drift and retraining metrics tables
 ├── mlflow.db                     # SQLite MLflow tracking backend & model registry
 └── docs/
-    ├── TEAM_PLAN.md              # Sequential commit workflow per group member
-    ├── VIVA_GUIDE.md             # Detailed viva Q&A defense reference
-    ├── generate_report.py        # Automated report & diagram generation script
-    ├── G134_MP290_Comprehensive_Project_Report.docx # Formatted DOCX report
-    └── figures/                  # High-resolution architecture & metric diagrams
+    ├── TEAM_PLAN.md                       # Sequential commit workflow per group member
+    ├── VIVA_GUIDE.md                      # Detailed viva Q&A defense reference
+    ├── build_docs.py                      # Single script generating all DOCX/HTML docs from real outputs
+    ├── G134_MP290_Project_Report.docx     # Complete project report (Word)
+    ├── G134_MP290_Project_Report.html     # Complete project report (standalone HTML)
+    ├── G134_Member_Tasks.docx             # Per-member submission & viva guide (Word)
+    ├── G134_Member_Tasks.html             # Per-member submission & viva guide (standalone HTML)
+    └── figures/                           # High-resolution architecture, drift & flow diagrams
 ```
 
 ---
