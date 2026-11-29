@@ -24,6 +24,7 @@ header p{margin:0;opacity:.92;font-size:14.5px}
 pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.8px;line-height:1.5;margin:0}
 .copy-btn{position:absolute;top:10px;right:10px;background:#38bdf8;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer}
 .copy-btn:hover{background:#0ea5e9;color:#fff}
+.diff-box{background:#ecfdf5;border:1px solid #6ee7b7;border-left:5px solid #059669;color:#064e3b;padding:10px 14px;border-radius:8px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin:8px 0 12px}
 table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.8px}
 th{background:#0e7490;color:#fff;text-align:left}
 th,td{border:1px solid var(--border);padding:7px 10px;vertical-align:top}
@@ -63,7 +64,10 @@ ul{margin:6px 0 10px;padding-left:20px}
         <section class="card" id="M1">
           <h2><span>M1 — Pranjal Bisht (S24CSEU1284)</span>
               <span class="badge">Data Lead · Edits src/mp290/profiling.py</span></h2>
-          <p style="margin:4px 0 10px;color:#475569"><strong>What this commit does:</strong> Adds a clear comment in check_unit_mixup() explaining the 15% tolerance around exact unit conversion factors (cm vs mm = 0.1).</p>
+          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a clear comment in check_unit_mixup() explaining the 15% tolerance around exact unit conversion factors (cm vs mm = 0.1).</p>
+          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: src/mp290/profiling.py  (inside check_unit_mixup, around line 51)
++                # 15% tolerance handles sampling noise around exact unit factors (cm/mm = 0.1)
+                 if abs(ratio - factor) / factor &lt; 0.15:</div>
 
           <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
           <ul>
@@ -113,7 +117,10 @@ git push origin main</pre>
         <section class="card" id="M2">
           <h2><span>M2 — Anshul Kundu (S24CSEU1277)</span>
               <span class="badge">Model Lead · Edits src/mp290/model.py</span></h2>
-          <p style="margin:4px 0 10px;color:#475569"><strong>What this commit does:</strong> Adds a comment in build_pipeline() explaining why StandardScaler runs before PolynomialFeatures so Ridge L2 regularization penalizes all terms fairly.</p>
+          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a comment in build_pipeline() explaining why StandardScaler runs before PolynomialFeatures so Ridge L2 regularization penalizes all terms fairly.</p>
+          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: src/mp290/model.py  (inside build_pipeline, around line 16)
++        # scale before polynomial expansion so Ridge L2 penalizes all terms equally
+         if degree &gt; 1:</div>
 
           <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
           <ul>
@@ -163,7 +170,10 @@ git push origin main</pre>
         <section class="card" id="M3">
           <h2><span>M3 — Shivam Singh Anand (S24CSEU0505)</span>
               <span class="badge">Service Lead · Edits tests/test_api.py</span></h2>
-          <p style="margin:4px 0 10px;color:#475569"><strong>What this commit does:</strong> Adds a real pytest validation case testing that negative rainfall (rain_mm = -1.0) is rejected with HTTP 422 by the FastAPI Pydantic schema.</p>
+          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a real pytest validation case testing that negative rainfall (rain_mm = -1.0) is rejected with HTTP 422 by the FastAPI Pydantic schema.</p>
+          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: tests/test_api.py  (inside test_bad_input_gets_422, right under line 48)
+     (&quot;hour&quot;, 24),
++    (&quot;rain_mm&quot;, -1.0),                # negative rainfall rejected (ge=0)</div>
 
           <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
           <ul>
@@ -185,7 +195,7 @@ git config user.email &quot;shivamsinghanand.s24cseu0505@bennett.edu.in&quot;
 # 3. Apply your real test case to tests/test_api.py (UTF-8 without BOM)
 $f = (Resolve-Path &quot;tests\test_api.py&quot;).Path
 $t = [IO.File]::ReadAllText($f)
-if ($t -notmatch &quot;rain_mm&quot;) {
+if ($t -notmatch &quot;negative rainfall&quot;) {
     $t = $t.Replace(&#x27;    (&quot;hour&quot;, 24),&#x27;, &quot;    (`&quot;hour`&quot;, 24),`n    (`&quot;rain_mm`&quot;, -1.0),                # negative rainfall rejected (ge=0)&quot;)
     [IO.File]::WriteAllText($f, $t)
 }
@@ -213,7 +223,10 @@ git push origin main</pre>
         <section class="card" id="M4">
           <h2><span>M4 — Prabhjot Singh (S24CSEU1283)</span>
               <span class="badge">Ops Lead · Edits .github/workflows/ci.yml</span></h2>
-          <p style="margin:4px 0 10px;color:#475569"><strong>What this commit does:</strong> Adds timeout-minutes: 10 to the GitHub Actions test job so a stalled workflow can never hang indefinitely.</p>
+          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds timeout-minutes: 10 to the GitHub Actions test job so a stalled workflow can never hang indefinitely.</p>
+          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: .github/workflows/ci.yml  (right under line 9)
+     runs-on: ubuntu-latest
++    timeout-minutes: 10</div>
 
           <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
           <ul>
@@ -271,7 +284,7 @@ git push origin main</pre>
     </ul>
   </section>
 
-  <div class="footer">Generated 29 Nov 2026, 12:21 PM · Live App: <a href="https://mlops-assignment-nu.vercel.app" target="_blank">https://mlops-assignment-nu.vercel.app</a></div>
+  <div class="footer">Generated 29 Nov 2026, 12:33 PM · Live App: <a href="https://mlops-assignment-nu.vercel.app" target="_blank">https://mlops-assignment-nu.vercel.app</a></div>
 </div>
 <script>
 function copyCode(id, btn) {

@@ -36,6 +36,9 @@ TEAMMATES = [
         "email": "pranjalbisht.s24cseu1284@bennett.edu.in",
         "file": "src/mp290/profiling.py",
         "what": "Adds a clear comment in check_unit_mixup() explaining the 15% tolerance around exact unit conversion factors (cm vs mm = 0.1).",
+        "small_change": """File: src/mp290/profiling.py  (inside check_unit_mixup, around line 51)
++                # 15% tolerance handles sampling noise around exact unit factors (cm/mm = 0.1)
+                 if abs(ratio - factor) / factor < 0.15:""",
         "commit_msg": "Data: document unit-mixup ratio tolerance in profiling.py",
         "ps_block": """# === PRANJAL BISHT (M1 - Data Lead | S24CSEU1284) ===
 # 1. Clone repo (or pull if already cloned)
@@ -79,6 +82,9 @@ git push origin main""",
         "email": "anshulkundu.s24cseu1277@bennett.edu.in",
         "file": "src/mp290/model.py",
         "what": "Adds a comment in build_pipeline() explaining why StandardScaler runs before PolynomialFeatures so Ridge L2 regularization penalizes all terms fairly.",
+        "small_change": """File: src/mp290/model.py  (inside build_pipeline, around line 16)
++        # scale before polynomial expansion so Ridge L2 penalizes all terms equally
+         if degree > 1:""",
         "commit_msg": "Model: explain scaling order before polynomial expansion in model.py",
         "ps_block": """# === ANSHUL KUNDU (M2 - Model Lead | S24CSEU1277) ===
 # 1. Clone repo (or pull if already cloned)
@@ -122,6 +128,9 @@ git push origin main""",
         "email": "shivamsinghanand.s24cseu0505@bennett.edu.in",
         "file": "tests/test_api.py",
         "what": "Adds a real pytest validation case testing that negative rainfall (rain_mm = -1.0) is rejected with HTTP 422 by the FastAPI Pydantic schema.",
+        "small_change": """File: tests/test_api.py  (inside test_bad_input_gets_422, right under line 48)
+     ("hour", 24),
++    ("rain_mm", -1.0),                # negative rainfall rejected (ge=0)""",
         "commit_msg": "Service: add negative rain_mm 422 validation test in test_api.py",
         "ps_block": """# === SHIVAM SINGH ANAND (M3 - Service Lead | S24CSEU0505) ===
 # 1. Clone repo (or pull if already cloned)
@@ -134,7 +143,7 @@ git config user.email "shivamsinghanand.s24cseu0505@bennett.edu.in"
 # 3. Apply your real test case to tests/test_api.py (UTF-8 without BOM)
 $f = (Resolve-Path "tests\\test_api.py").Path
 $t = [IO.File]::ReadAllText($f)
-if ($t -notmatch "rain_mm") {
+if ($t -notmatch "negative rainfall") {
     $t = $t.Replace('    ("hour", 24),', "    (`"hour`", 24),`n    (`"rain_mm`", -1.0),                # negative rainfall rejected (ge=0)")
     [IO.File]::WriteAllText($f, $t)
 }
@@ -165,6 +174,9 @@ git push origin main""",
         "email": "prabhjotsingh.s24cseu1283@bennett.edu.in",
         "file": ".github/workflows/ci.yml",
         "what": "Adds timeout-minutes: 10 to the GitHub Actions test job so a stalled workflow can never hang indefinitely.",
+        "small_change": """File: .github/workflows/ci.yml  (right under line 9)
+     runs-on: ubuntu-latest
++    timeout-minutes: 10""",
         "commit_msg": "Ops: add 10-minute timeout guard to GitHub Actions CI job",
         "ps_block": """# === PRABHJOT SINGH (M4 - Ops Lead | S24CSEU1283) ===
 # 1. Clone repo (or pull if already cloned)
@@ -262,6 +274,10 @@ def build_docx(path: Path):
         r1 = p.add_run("What your commit does: "); r1.bold = True
         p.add_run(m["what"])
 
+        dt = d.add_table(rows=1, cols=1); dc = dt.cell(0, 0); shade(dc, "ECFDF5")
+        dr = dc.paragraphs[0].add_run("EXACT 1-LINE CHANGE:\n" + m["small_change"])
+        dr.font.name = "Consolas"; dr.font.size = Pt(8.8)
+
         d.add_heading("Step 1 — Accept Invite & Verify Email (1 min)", level=2)
         d.add_paragraph(f"Accept invite: {REPO_URL}/invitations", style="List Bullet")
         d.add_paragraph(f"Add & verify {m['email']} at https://github.com/settings/emails (or replace the email in line 6 below with your primary GitHub email).", style="List Bullet")
@@ -328,6 +344,7 @@ header p{margin:0;opacity:.92;font-size:14.5px}
 pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.8px;line-height:1.5;margin:0}
 .copy-btn{position:absolute;top:10px;right:10px;background:#38bdf8;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer}
 .copy-btn:hover{background:#0ea5e9;color:#fff}
+.diff-box{background:#ecfdf5;border:1px solid #6ee7b7;border-left:5px solid #059669;color:#064e3b;padding:10px 14px;border-radius:8px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin:8px 0 12px}
 table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.8px}
 th{background:#0e7490;color:#fff;text-align:left}
 th,td{border:1px solid var(--border);padding:7px 10px;vertical-align:top}
@@ -351,7 +368,8 @@ def build_html(path: Path):
         <section class="card" id="{m['slot']}">
           <h2><span>{m['slot']} — {html.escape(m['name'])} ({m['id']})</span>
               <span class="badge">{html.escape(m['role'])} · Edits {html.escape(m['file'])}</span></h2>
-          <p style="margin:4px 0 10px;color:#475569"><strong>What this commit does:</strong> {html.escape(m['what'])}</p>
+          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> {html.escape(m['what'])}</p>
+          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;{html.escape(m['small_change'])}</div>
 
           <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
           <ul>
