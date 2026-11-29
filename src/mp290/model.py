@@ -13,6 +13,7 @@ def build_pipeline(candidate: dict, numeric: list[str], categorical: list[str],
     if kind == "ridge":
         degree = candidate.get("poly_degree", 1)
         numeric_steps = [StandardScaler()]
+        # scale before polynomial expansion so Ridge L2 penalizes all terms equally
         if degree > 1:
             # squared terms let the model follow the curve in nearby_offices
             numeric_steps.append(PolynomialFeatures(degree, include_bias=False))
