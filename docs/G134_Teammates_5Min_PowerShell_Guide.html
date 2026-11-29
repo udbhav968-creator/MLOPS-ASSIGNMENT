@@ -3,43 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>G134 — 5-Minute PowerShell Guide for Teammates</title>
+  <title>G134 — Conflict-Free 5-Minute Teammate Guide</title>
   <style>
 :root{--ink:#0f172a;--muted:#475569;--blue:#0e7490;--bg:#f8fafc;--card:#ffffff;--border:#cbd5e1}
 *{box-sizing:border-box}
 body{font-family:'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:24px 16px;line-height:1.55}
-.wrap{max-width:960px;margin:0 auto}
-header{background:linear-gradient(135deg,#0f172a,#0e7490);color:#fff;padding:24px 28px;border-radius:14px;margin-bottom:20px}
-header h1{margin:0 0 6px;font-size:26px}
-header p{margin:0;opacity:.92;font-size:14.5px}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+.wrap{max-width:980px;margin:0 auto}
+header{background:linear-gradient(135deg,#0f172a,#0e7490);color:#fff;padding:24px 28px;border-radius:14px;margin-bottom:18px}
+header h1{margin:0 0 6px;font-size:25px}
+header p{margin:0;opacity:.92;font-size:14.2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
 .nav a{text-decoration:none;background:#fff;border:1px solid var(--border);color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px}
 .nav a:hover{border-color:var(--blue);color:var(--blue)}
-.warn{background:#fef3c7;border-left:5px solid #d97706;padding:14px 18px;border-radius:10px;margin-bottom:22px;font-size:14px}
+.warn{background:#fef3c7;border-left:5px solid #d97706;padding:14px 18px;border-radius:10px;margin-bottom:20px;font-size:14px}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-left:5px solid #059669;padding:12px 16px;border-radius:10px;margin-bottom:20px;font-size:13.8px;color:#064e3b}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:24px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
-.card h2{margin:0 0 6px;color:var(--blue);font-size:21px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.card h2{margin:0 0 6px;color:var(--blue);font-size:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .badge{font-size:12px;background:#e0f2fe;color:#0369a1;padding:3px 10px;border-radius:999px;font-weight:700}
 .step-title{font-weight:700;margin:16px 0 6px;font-size:15px}
+.email-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f1f5f9;border:1px solid var(--border);padding:10px 14px;border-radius:9px;margin:8px 0 10px;font-size:13.5px}
+.email-bar input{flex:1;min-width:240px;padding:7px 10px;border:1px solid #94a3b8;border-radius:6px;font-family:Consolas,monospace;font-size:13px}
 .code-wrap{position:relative;margin:8px 0 14px}
-pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.8px;line-height:1.5;margin:0}
+pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.4px;line-height:1.48;margin:0}
 .copy-btn{position:absolute;top:10px;right:10px;background:#38bdf8;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer}
 .copy-btn:hover{background:#0ea5e9;color:#fff}
 .diff-box{background:#ecfdf5;border:1px solid #6ee7b7;border-left:5px solid #059669;color:#064e3b;padding:10px 14px;border-radius:8px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin:8px 0 12px}
-table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.8px}
+.web-box{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #2563eb;padding:10px 14px;border-radius:8px;font-size:13.5px;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.6px}
 th{background:#0e7490;color:#fff;text-align:left}
 th,td{border:1px solid var(--border);padding:7px 10px;vertical-align:top}
 tr:nth-child(even) td{background:#f8fafc}
-a{color:#0369a1}
-ul{margin:6px 0 10px;padding-left:20px}
+a{color:#0369a1;font-weight:600}
+ul,ol{margin:6px 0 10px;padding-left:20px}
 .footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
-@media print{.copy-btn,.nav{display:none}body{background:#fff;padding:0}.card{page-break-inside:avoid;box-shadow:none}}
+@media print{.copy-btn,.nav,.email-bar{display:none}body{background:#fff;padding:0}.card{page-break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Group G134 (MP290) — 5-Minute PowerShell Guide</h1>
-    <p>Each teammate runs ONLY their own block on their own laptop → real commit under your GitHub account, zero merge conflicts, CI stays green.<br>
+    <h1>Group G134 (MP290) — Conflict-Free 5-Minute Teammate Guide</h1>
+    <p>Every teammate edits a separate file + auto-rebasing push loop → <strong>zero merge conflicts</strong> even if all 4 push at the exact same second.<br>
        <strong>Deadline:</strong> Sun 29 Nov 2026, 11:59 PM &nbsp;|&nbsp; <strong>Repo:</strong> <a style="color:#7dd3fc" href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</a></p>
   </header>
 
@@ -49,246 +53,405 @@ ul{margin:6px 0 10px;padding-left:20px}
     <a href="#help">Troubleshooting</a>
   </div>
 
+  <div class="ok">
+    <strong>Why ZERO merge conflicts can happen:</strong>
+    (1) M1 edits <code>profiling.py</code>, M2 edits <code>model.py</code>, M3 edits <code>test_api.py</code>, M4 edits <code>ci.yml</code> — 4 completely separate files.
+    (2) Every PowerShell block resets cleanly to <code>origin/main</code> inside <code>$HOME\MLOPS-ASSIGNMENT</code>, preserves LF/CRLF, writes UTF-8 without BOM, and auto-retries <code>git pull --rebase</code> + <code>git push</code> up to 5 times.
+  </div>
+
   <div class="warn">
-    <strong>Before you paste into PowerShell (2 mins):</strong>
+    <strong>Checklist Order (Before Sun 29 Nov 2026, 11:59 PM):</strong>
     <ol style="margin:6px 0 0;padding-left:20px">
       <li>Accept Udbhav's invite at <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a>.</li>
-      <li>Open <strong>Windows PowerShell</strong> (Start → type <code>PowerShell</code> → Enter).</li>
-      <li>Jump to your name above, click <strong>Copy PowerShell</strong>, right-click in PowerShell to paste, and press Enter.</li>
-      <li>Sign in with <strong>YOUR OWN</strong> GitHub account when the browser login window pops up.</li>
-      <li><strong>Wait until all 5 have pushed</strong> and <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">Actions is green</a>, then fill <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the form</a> <strong>ONCE</strong> before Sun 29 Nov 2026, 11:59 PM.</li>
+      <li>Jump to your name above, check/enter your GitHub email in the box, click <strong>Copy PowerShell</strong>, paste into Windows PowerShell (or use Option B in browser).</li>
+      <li>Sign in with <strong>YOUR OWN</strong> GitHub account when prompted.</li>
+      <li><strong>Wait until all 5 have pushed</strong> and <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">Actions is green ✅</a>, then fill <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong>.</li>
     </ol>
   </div>
 
-  
-        <section class="card" id="M1">
-          <h2><span>M1 — Pranjal Bisht (S24CSEU1284)</span>
-              <span class="badge">Data Lead · Edits src/mp290/profiling.py</span></h2>
-          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a clear comment in check_unit_mixup() explaining the 15% tolerance around exact unit conversion factors (cm vs mm = 0.1).</p>
-          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: src/mp290/profiling.py  (inside check_unit_mixup, around line 51)
+  <section class="card" id="M1">
+    <h2><span>M1 — Pranjal Bisht (S24CSEU1284)</span>
+        <span class="badge">Data Lead · Edits src/mp290/profiling.py</span></h2>
+    <p style="margin:4px 0 6px;color:#475569"><strong>What your commit does:</strong> Adds a clear comment in check_unit_mixup() explaining the 15% tolerance around exact unit conversion factors (cm vs mm = 0.1).</p>
+    <div class="diff-box"><strong>Exact 1-Line Change (Zero Overlap With Other Teammates):</strong>&#10;File: src/mp290/profiling.py  (inside check_unit_mixup, right above line 51)
 +                # 15% tolerance handles sampling noise around exact unit factors (cm/mm = 0.1)
                  if abs(ratio - factor) / factor &lt; 0.15:</div>
 
-          <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
-          <ul>
-            <li>Accept invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
-            <li>Go to <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> and add <code>pranjalbisht.s24cseu1284@bennett.edu.in</code> (or replace line 6 below with the email already on your GitHub account).</li>
-          </ul>
+    <div class="step-title">Step 1 — Accept Invite &amp; Enter Your GitHub Email (1 min)</div>
+    <ul>
+      <li>Accept Udbhav's invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
+      <li>Check your verified email at <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> (also add <code>pranjalbisht.s24cseu1284@bennett.edu.in</code> there so earlier commits link to your profile).</li>
+    </ul>
+    <div class="email-bar">
+      <label for="email0"><strong>Your GitHub Email:</strong></label>
+      <input id="email0" type="email" value="pranjalbisht.s24cseu1284@bennett.edu.in" oninput="updateEmail(0, this.value)" placeholder="Paste your exact GitHub account email">
+      <span style="font-size:12px;color:#475569">Auto-updates the PowerShell script below</span>
+    </div>
 
-          <div class="step-title">Step 2 — Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyCode('code0', this)">Copy PowerShell</button>
-            <pre id="code0"># === PRANJAL BISHT (M1 - Data Lead | S24CSEU1284) ===
-# 1. Clone repo (or pull if already cloned)
-if (Test-Path &quot;MLOPS-ASSIGNMENT&quot;) { cd MLOPS-ASSIGNMENT; git pull --rebase origin main } else { git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git; cd MLOPS-ASSIGNMENT }
+    <div class="step-title">Step 2 — Option A: Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode('code0', this)">Copy PowerShell</button>
+      <pre id="code0"># === PRANJAL BISHT (M1 - Data Lead | S24CSEU1284) ===
+# STEP A: Replace with the EXACT email on YOUR GitHub account (github.com/settings/emails)
+$GH_EMAIL = &quot;pranjalbisht.s24cseu1284@bennett.edu.in&quot;
 
-# 2. Set YOUR GitHub name &amp; email (add this email in GitHub &gt; Settings &gt; Emails first!)
+# Safety check: verify email &amp; git
+if ($GH_EMAIL -notlike &quot;*@*&quot; -or $GH_EMAIL -like &quot;*YOUR_*&quot;) { Write-Host &quot;STOP: Set `$GH_EMAIL to your real GitHub email first!&quot; -ForegroundColor Red; return }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host &quot;Git not installed - use the 60-second GitHub browser link instead!&quot; -ForegroundColor Yellow; return }
+
+# STEP B: Clean clone/sync inside your home folder (safe even if opened in System32)
+$dir = Join-Path $HOME &quot;MLOPS-ASSIGNMENT&quot;
+if (Test-Path (Join-Path $dir &quot;.git&quot;)) {
+    Set-Location $dir
+    git fetch origin main
+    git checkout main
+    git reset --hard origin/main
+} else {
+    git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git $dir
+    Set-Location $dir
+}
+
+# STEP C: Set YOUR GitHub author identity
 git config user.name  &quot;Pranjal Bisht&quot;
-git config user.email &quot;pranjalbisht.s24cseu1284@bennett.edu.in&quot;
+git config user.email $GH_EMAIL
 
-# 3. Apply your real change to src/mp290/profiling.py (UTF-8 without BOM)
+# STEP D: Apply your exact 1-line edit to src/mp290/profiling.py (UTF-8 no-BOM, preserves line endings)
 $f = (Resolve-Path &quot;src\mp290\profiling.py&quot;).Path
 $t = [IO.File]::ReadAllText($f)
+$nl = if ($t.Contains(&quot;`r`n&quot;)) { &quot;`r`n&quot; } else { &quot;`n&quot; }
 if ($t -notmatch &quot;sampling noise&quot;) {
-    $t = $t.Replace(&quot;                if abs(ratio - factor) / factor &lt; 0.15:&quot;, &quot;                # 15% tolerance handles sampling noise around exact unit factors (cm/mm = 0.1)`n                if abs(ratio - factor) / factor &lt; 0.15:&quot;)
+    $t = $t.Replace(&quot;                if abs(ratio - factor) / factor &lt; 0.15:&quot;, (&quot;                # 15% tolerance handles sampling noise around exact unit factors (cm/mm = 0.1)&quot; + $nl + &quot;                if abs(ratio - factor) / factor &lt; 0.15:&quot;))
     [IO.File]::WriteAllText($f, $t)
 }
 
-# 4. Review your change, commit, and push
-git diff src/mp290/profiling.py
-git add src/mp290/profiling.py
-git commit -m &quot;Data: document unit-mixup ratio tolerance in profiling.py&quot;
-git pull --rebase origin main
-git push origin main</pre>
-          </div>
+# STEP E: Review diff, commit, and conflict-proof push (auto-rebases if a teammate pushes at the same time)
+git diff &quot;src/mp290/profiling.py&quot;
+git add &quot;src/mp290/profiling.py&quot;
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+    Write-Host &quot;Nothing new to commit (already applied on main).&quot; -ForegroundColor Yellow
+} else {
+    git commit -m &quot;Data: document unit-mixup ratio tolerance in profiling.py&quot;
+    for ($i = 1; $i -le 5; $i++) {
+        git pull --rebase origin main
+        git push origin main
+        if ($LASTEXITCODE -eq 0) { Write-Host &quot;SUCCESS! Pushed cleanly under $GH_EMAIL.&quot; -ForegroundColor Green; break }
+        Write-Host &quot;Another teammate pushed first - auto-rebasing and retrying ($i/5)...&quot; -ForegroundColor Yellow
+        Start-Sleep -Seconds 2
+    }
+}</pre>
+    </div>
 
-          <div class="step-title">Step 3 — Verify Green CI &amp; Fill Form (2 min)</div>
-          <ul>
-            <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
-            <li>If <code>git push</code> says <em>rejected (fetch first)</em>, run: <code>git pull --rebase origin main; git push origin main</code></li>
-            <li>Once <strong>all 5 teammates</strong> have pushed, submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
-                Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>data/raw/*.dvc, params.yaml, src/mp290/config.py, src/mp290/profiling.py, src/mp290/cleaning.py, tests/test_data_checks.py</code></li>
-          </ul>
+    <div class="web-box">
+      <strong>Option B (No Git Installed? 60 Seconds in Browser):</strong>
+      Click <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/edit/main/src/mp290/profiling.py" target="_blank">Open src/mp290/profiling.py in GitHub Editor ↗</a> →
+      add the exact green <code>+</code> line shown above (keep leading spaces) →
+      click <strong>Commit changes</strong> → message: <code>Data: document unit-mixup ratio tolerance in profiling.py</code> →
+      choose <strong>Commit directly to the main branch</strong>.
+    </div>
 
-          <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
-          <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>Why is gate_count_end_of_hour a data leak?</strong></td><td>It is counted after the hour ends, missing from holdout_features.csv, and correlates &gt;0.99 with entries_per_hour.</td></tr><tr><td><strong>How did we detect the Yellow Line unit mix-up?</strong></td><td>Yellow Line mean rain_mm is 3.0 vs ~29 on Blue/Red (ratio ~0.1, within 15% tolerance of exact factor 0.1 for cm vs mm).</td></tr><tr><td><strong>What other data issues were found?</strong></td><td>40 duplicate rows (1,040 -&gt; 1,000) and 13 targets typed 10x too big (gap from 4,887 to 10,540).</td></tr><tr><td><strong>What is inside train.csv.dvc?</strong></td><td>Only the MD5 hash (4eeb036e...), file size, and path - never the raw CSV rows.</td></tr></table>
-        </section>
-        
-        <section class="card" id="M2">
-          <h2><span>M2 — Anshul Kundu (S24CSEU1277)</span>
-              <span class="badge">Model Lead · Edits src/mp290/model.py</span></h2>
-          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a comment in build_pipeline() explaining why StandardScaler runs before PolynomialFeatures so Ridge L2 regularization penalizes all terms fairly.</p>
-          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: src/mp290/model.py  (inside build_pipeline, around line 16)
+    <div class="step-title">Step 3 — Verify Green CI &amp; Submit Form ONCE (2 min)</div>
+    <ul>
+      <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
+      <li>Wait until <strong>all 5 teammates</strong> have pushed, then submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with your Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
+          Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>data/raw/*.dvc, params.yaml, src/mp290/config.py, src/mp290/profiling.py, src/mp290/cleaning.py, tests/test_data_checks.py</code></li>
+    </ul>
+
+    <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
+    <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>Why is gate_count_end_of_hour a data leak?</strong></td><td>It is counted after the hour ends, missing from holdout_features.csv, and correlates &gt;0.99 with entries_per_hour.</td></tr><tr><td><strong>How did we detect the Yellow Line unit mix-up?</strong></td><td>Yellow Line mean rain_mm is 3.0 vs ~29 on Blue/Red (ratio ~0.1, within 15% tolerance of exact factor 0.1 for cm vs mm).</td></tr><tr><td><strong>What other data issues were found?</strong></td><td>40 duplicate rows (1,040 -&gt; 1,000) and 13 targets typed 10x too big (gap from 4,887 to 10,540).</td></tr><tr><td><strong>What is inside train.csv.dvc?</strong></td><td>Only the MD5 hash (4eeb036e...), file size, and path - never the raw CSV rows.</td></tr></table>
+  </section>
+  <section class="card" id="M2">
+    <h2><span>M2 — Anshul Kundu (S24CSEU1277)</span>
+        <span class="badge">Model Lead · Edits src/mp290/model.py</span></h2>
+    <p style="margin:4px 0 6px;color:#475569"><strong>What your commit does:</strong> Adds a comment in build_pipeline() explaining why StandardScaler runs before PolynomialFeatures so Ridge L2 regularization penalizes all terms fairly.</p>
+    <div class="diff-box"><strong>Exact 1-Line Change (Zero Overlap With Other Teammates):</strong>&#10;File: src/mp290/model.py  (inside build_pipeline, right above line 16)
 +        # scale before polynomial expansion so Ridge L2 penalizes all terms equally
          if degree &gt; 1:</div>
 
-          <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
-          <ul>
-            <li>Accept invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
-            <li>Go to <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> and add <code>anshulkundu.s24cseu1277@bennett.edu.in</code> (or replace line 6 below with the email already on your GitHub account).</li>
-          </ul>
+    <div class="step-title">Step 1 — Accept Invite &amp; Enter Your GitHub Email (1 min)</div>
+    <ul>
+      <li>Accept Udbhav's invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
+      <li>Check your verified email at <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> (also add <code>anshulkundu.s24cseu1277@bennett.edu.in</code> there so earlier commits link to your profile).</li>
+    </ul>
+    <div class="email-bar">
+      <label for="email1"><strong>Your GitHub Email:</strong></label>
+      <input id="email1" type="email" value="anshulkundu.s24cseu1277@bennett.edu.in" oninput="updateEmail(1, this.value)" placeholder="Paste your exact GitHub account email">
+      <span style="font-size:12px;color:#475569">Auto-updates the PowerShell script below</span>
+    </div>
 
-          <div class="step-title">Step 2 — Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyCode('code1', this)">Copy PowerShell</button>
-            <pre id="code1"># === ANSHUL KUNDU (M2 - Model Lead | S24CSEU1277) ===
-# 1. Clone repo (or pull if already cloned)
-if (Test-Path &quot;MLOPS-ASSIGNMENT&quot;) { cd MLOPS-ASSIGNMENT; git pull --rebase origin main } else { git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git; cd MLOPS-ASSIGNMENT }
+    <div class="step-title">Step 2 — Option A: Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode('code1', this)">Copy PowerShell</button>
+      <pre id="code1"># === ANSHUL KUNDU (M2 - Model Lead | S24CSEU1277) ===
+# STEP A: Replace with the EXACT email on YOUR GitHub account (github.com/settings/emails)
+$GH_EMAIL = &quot;anshulkundu.s24cseu1277@bennett.edu.in&quot;
 
-# 2. Set YOUR GitHub name &amp; email (add this email in GitHub &gt; Settings &gt; Emails first!)
+# Safety check: verify email &amp; git
+if ($GH_EMAIL -notlike &quot;*@*&quot; -or $GH_EMAIL -like &quot;*YOUR_*&quot;) { Write-Host &quot;STOP: Set `$GH_EMAIL to your real GitHub email first!&quot; -ForegroundColor Red; return }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host &quot;Git not installed - use the 60-second GitHub browser link instead!&quot; -ForegroundColor Yellow; return }
+
+# STEP B: Clean clone/sync inside your home folder (safe even if opened in System32)
+$dir = Join-Path $HOME &quot;MLOPS-ASSIGNMENT&quot;
+if (Test-Path (Join-Path $dir &quot;.git&quot;)) {
+    Set-Location $dir
+    git fetch origin main
+    git checkout main
+    git reset --hard origin/main
+} else {
+    git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git $dir
+    Set-Location $dir
+}
+
+# STEP C: Set YOUR GitHub author identity
 git config user.name  &quot;Anshul Kundu&quot;
-git config user.email &quot;anshulkundu.s24cseu1277@bennett.edu.in&quot;
+git config user.email $GH_EMAIL
 
-# 3. Apply your real change to src/mp290/model.py (UTF-8 without BOM)
+# STEP D: Apply your exact 1-line edit to src/mp290/model.py (UTF-8 no-BOM, preserves line endings)
 $f = (Resolve-Path &quot;src\mp290\model.py&quot;).Path
 $t = [IO.File]::ReadAllText($f)
+$nl = if ($t.Contains(&quot;`r`n&quot;)) { &quot;`r`n&quot; } else { &quot;`n&quot; }
 if ($t -notmatch &quot;penalizes all terms&quot;) {
-    $t = $t.Replace(&quot;        if degree &gt; 1:&quot;, &quot;        # scale before polynomial expansion so Ridge L2 penalizes all terms equally`n        if degree &gt; 1:&quot;)
+    $t = $t.Replace(&quot;        if degree &gt; 1:&quot;, (&quot;        # scale before polynomial expansion so Ridge L2 penalizes all terms equally&quot; + $nl + &quot;        if degree &gt; 1:&quot;))
     [IO.File]::WriteAllText($f, $t)
 }
 
-# 4. Review your change, commit, and push
-git diff src/mp290/model.py
-git add src/mp290/model.py
-git commit -m &quot;Model: explain scaling order before polynomial expansion in model.py&quot;
-git pull --rebase origin main
-git push origin main</pre>
-          </div>
+# STEP E: Review diff, commit, and conflict-proof push (auto-rebases if a teammate pushes at the same time)
+git diff &quot;src/mp290/model.py&quot;
+git add &quot;src/mp290/model.py&quot;
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+    Write-Host &quot;Nothing new to commit (already applied on main).&quot; -ForegroundColor Yellow
+} else {
+    git commit -m &quot;Model: explain scaling order before polynomial expansion in model.py&quot;
+    for ($i = 1; $i -le 5; $i++) {
+        git pull --rebase origin main
+        git push origin main
+        if ($LASTEXITCODE -eq 0) { Write-Host &quot;SUCCESS! Pushed cleanly under $GH_EMAIL.&quot; -ForegroundColor Green; break }
+        Write-Host &quot;Another teammate pushed first - auto-rebasing and retrying ($i/5)...&quot; -ForegroundColor Yellow
+        Start-Sleep -Seconds 2
+    }
+}</pre>
+    </div>
 
-          <div class="step-title">Step 3 — Verify Green CI &amp; Fill Form (2 min)</div>
-          <ul>
-            <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
-            <li>If <code>git push</code> says <em>rejected (fetch first)</em>, run: <code>git pull --rebase origin main; git push origin main</code></li>
-            <li>Once <strong>all 5 teammates</strong> have pushed, submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
-                Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>src/mp290/model.py, src/mp290/train.py, pyproject.toml, mlflow.db</code></li>
-          </ul>
+    <div class="web-box">
+      <strong>Option B (No Git Installed? 60 Seconds in Browser):</strong>
+      Click <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/edit/main/src/mp290/model.py" target="_blank">Open src/mp290/model.py in GitHub Editor ↗</a> →
+      add the exact green <code>+</code> line shown above (keep leading spaces) →
+      click <strong>Commit changes</strong> → message: <code>Model: explain scaling order before polynomial expansion in model.py</code> →
+      choose <strong>Commit directly to the main branch</strong>.
+    </div>
 
-          <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
-          <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>Which 4 models were evaluated and which won v1?</strong></td><td>ridge (145.11), ridge_poly2 (130.38 - winner v1), gradient_boost (174.71), random_forest (220.86).</td></tr><tr><td><strong>Why did Polynomial Ridge beat Random Forest / GBR?</strong></td><td>Trees cannot extrapolate beyond their training range (nearby_offices grew from 0-80 to 42-122); degree-2 Ridge extrapolates the curve smoothly.</td></tr><tr><td><strong>Why log data_sha256 in every MLflow run?</strong></td><td>Data lineage: proves which exact train.csv bytes produced every model in mlflow.db.</td></tr><tr><td><strong>Why fit on 80% then refit on 100%?</strong></td><td>80/20 gives an honest validation MAE for selection; the registered v1 is refit on all 1,000 clean rows.</td></tr></table>
-        </section>
-        
-        <section class="card" id="M3">
-          <h2><span>M3 — Shivam Singh Anand (S24CSEU0505)</span>
-              <span class="badge">Service Lead · Edits tests/test_api.py</span></h2>
-          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds a real pytest validation case testing that negative rainfall (rain_mm = -1.0) is rejected with HTTP 422 by the FastAPI Pydantic schema.</p>
-          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: tests/test_api.py  (inside test_bad_input_gets_422, right under line 48)
+    <div class="step-title">Step 3 — Verify Green CI &amp; Submit Form ONCE (2 min)</div>
+    <ul>
+      <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
+      <li>Wait until <strong>all 5 teammates</strong> have pushed, then submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with your Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
+          Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>src/mp290/model.py, src/mp290/train.py, pyproject.toml, mlflow.db</code></li>
+    </ul>
+
+    <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
+    <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>Which 4 models were evaluated and which won v1?</strong></td><td>ridge (145.11), ridge_poly2 (130.38 - winner v1), gradient_boost (174.71), random_forest (220.86).</td></tr><tr><td><strong>Why did Polynomial Ridge beat Random Forest / GBR?</strong></td><td>Trees cannot extrapolate beyond their training range (nearby_offices grew from 0-80 to 42-122); degree-2 Ridge extrapolates the curve smoothly.</td></tr><tr><td><strong>Why log data_sha256 in every MLflow run?</strong></td><td>Data lineage: proves which exact train.csv bytes produced every model in mlflow.db.</td></tr><tr><td><strong>Why fit on 80% then refit on 100%?</strong></td><td>80/20 gives an honest validation MAE for selection; the registered v1 is refit on all 1,000 clean rows.</td></tr></table>
+  </section>
+  <section class="card" id="M3">
+    <h2><span>M3 — Shivam Singh Anand (S24CSEU0505)</span>
+        <span class="badge">Service Lead · Edits tests/test_api.py</span></h2>
+    <p style="margin:4px 0 6px;color:#475569"><strong>What your commit does:</strong> Adds a real pytest validation case testing that negative rainfall (rain_mm = -1.0) is rejected with HTTP 422 by the FastAPI Pydantic schema.</p>
+    <div class="diff-box"><strong>Exact 1-Line Change (Zero Overlap With Other Teammates):</strong>&#10;File: tests/test_api.py  (inside test_bad_input_gets_422, right under line 48)
      (&quot;hour&quot;, 24),
 +    (&quot;rain_mm&quot;, -1.0),                # negative rainfall rejected (ge=0)</div>
 
-          <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
-          <ul>
-            <li>Accept invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
-            <li>Go to <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> and add <code>shivamsinghanand.s24cseu0505@bennett.edu.in</code> (or replace line 6 below with the email already on your GitHub account).</li>
-          </ul>
+    <div class="step-title">Step 1 — Accept Invite &amp; Enter Your GitHub Email (1 min)</div>
+    <ul>
+      <li>Accept Udbhav's invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
+      <li>Check your verified email at <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> (also add <code>shivamsinghanand.s24cseu0505@bennett.edu.in</code> there so earlier commits link to your profile).</li>
+    </ul>
+    <div class="email-bar">
+      <label for="email2"><strong>Your GitHub Email:</strong></label>
+      <input id="email2" type="email" value="shivamsinghanand.s24cseu0505@bennett.edu.in" oninput="updateEmail(2, this.value)" placeholder="Paste your exact GitHub account email">
+      <span style="font-size:12px;color:#475569">Auto-updates the PowerShell script below</span>
+    </div>
 
-          <div class="step-title">Step 2 — Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyCode('code2', this)">Copy PowerShell</button>
-            <pre id="code2"># === SHIVAM SINGH ANAND (M3 - Service Lead | S24CSEU0505) ===
-# 1. Clone repo (or pull if already cloned)
-if (Test-Path &quot;MLOPS-ASSIGNMENT&quot;) { cd MLOPS-ASSIGNMENT; git pull --rebase origin main } else { git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git; cd MLOPS-ASSIGNMENT }
+    <div class="step-title">Step 2 — Option A: Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode('code2', this)">Copy PowerShell</button>
+      <pre id="code2"># === SHIVAM SINGH ANAND (M3 - Service Lead | S24CSEU0505) ===
+# STEP A: Replace with the EXACT email on YOUR GitHub account (github.com/settings/emails)
+$GH_EMAIL = &quot;shivamsinghanand.s24cseu0505@bennett.edu.in&quot;
 
-# 2. Set YOUR GitHub name &amp; email (add this email in GitHub &gt; Settings &gt; Emails first!)
+# Safety check: verify email &amp; git
+if ($GH_EMAIL -notlike &quot;*@*&quot; -or $GH_EMAIL -like &quot;*YOUR_*&quot;) { Write-Host &quot;STOP: Set `$GH_EMAIL to your real GitHub email first!&quot; -ForegroundColor Red; return }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host &quot;Git not installed - use the 60-second GitHub browser link instead!&quot; -ForegroundColor Yellow; return }
+
+# STEP B: Clean clone/sync inside your home folder (safe even if opened in System32)
+$dir = Join-Path $HOME &quot;MLOPS-ASSIGNMENT&quot;
+if (Test-Path (Join-Path $dir &quot;.git&quot;)) {
+    Set-Location $dir
+    git fetch origin main
+    git checkout main
+    git reset --hard origin/main
+} else {
+    git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git $dir
+    Set-Location $dir
+}
+
+# STEP C: Set YOUR GitHub author identity
 git config user.name  &quot;Shivam Singh Anand&quot;
-git config user.email &quot;shivamsinghanand.s24cseu0505@bennett.edu.in&quot;
+git config user.email $GH_EMAIL
 
-# 3. Apply your real test case to tests/test_api.py (UTF-8 without BOM)
+# STEP D: Apply your exact 1-line edit to tests/test_api.py (UTF-8 no-BOM, preserves line endings)
 $f = (Resolve-Path &quot;tests\test_api.py&quot;).Path
 $t = [IO.File]::ReadAllText($f)
+$nl = if ($t.Contains(&quot;`r`n&quot;)) { &quot;`r`n&quot; } else { &quot;`n&quot; }
 if ($t -notmatch &quot;negative rainfall&quot;) {
-    $t = $t.Replace(&#x27;    (&quot;hour&quot;, 24),&#x27;, &quot;    (`&quot;hour`&quot;, 24),`n    (`&quot;rain_mm`&quot;, -1.0),                # negative rainfall rejected (ge=0)&quot;)
+    $t = $t.Replace(&#x27;    (&quot;hour&quot;, 24),&#x27;, (&#x27;    (&quot;hour&quot;, 24),&#x27; + $nl + &#x27;    (&quot;rain_mm&quot;, -1.0),                # negative rainfall rejected (ge=0)&#x27;))
     [IO.File]::WriteAllText($f, $t)
 }
 
-# 4. Review your change, commit, and push
-git diff tests/test_api.py
-git add tests/test_api.py
-git commit -m &quot;Service: add negative rain_mm 422 validation test in test_api.py&quot;
-git pull --rebase origin main
-git push origin main</pre>
-          </div>
+# STEP E: Review diff, commit, and conflict-proof push (auto-rebases if a teammate pushes at the same time)
+git diff &quot;tests/test_api.py&quot;
+git add &quot;tests/test_api.py&quot;
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+    Write-Host &quot;Nothing new to commit (already applied on main).&quot; -ForegroundColor Yellow
+} else {
+    git commit -m &quot;Service: add negative rain_mm 422 validation test in test_api.py&quot;
+    for ($i = 1; $i -le 5; $i++) {
+        git pull --rebase origin main
+        git push origin main
+        if ($LASTEXITCODE -eq 0) { Write-Host &quot;SUCCESS! Pushed cleanly under $GH_EMAIL.&quot; -ForegroundColor Green; break }
+        Write-Host &quot;Another teammate pushed first - auto-rebasing and retrying ($i/5)...&quot; -ForegroundColor Yellow
+        Start-Sleep -Seconds 2
+    }
+}</pre>
+    </div>
 
-          <div class="step-title">Step 3 — Verify Green CI &amp; Fill Form (2 min)</div>
-          <ul>
-            <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
-            <li>If <code>git push</code> says <em>rejected (fetch first)</em>, run: <code>git pull --rebase origin main; git push origin main</code></li>
-            <li>Once <strong>all 5 teammates</strong> have pushed, submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
-                Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>app/main.py, tests/test_api.py, Dockerfile, .dockerignore</code></li>
-          </ul>
+    <div class="web-box">
+      <strong>Option B (No Git Installed? 60 Seconds in Browser):</strong>
+      Click <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/edit/main/tests/test_api.py" target="_blank">Open tests/test_api.py in GitHub Editor ↗</a> →
+      add the exact green <code>+</code> line shown above (keep leading spaces) →
+      click <strong>Commit changes</strong> → message: <code>Service: add negative rain_mm 422 validation test in test_api.py</code> →
+      choose <strong>Commit directly to the main branch</strong>.
+    </div>
 
-          <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
-          <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>How are the two client rules enforced?</strong></td><td>In Pydantic PredictRequest: nearby_offices uses Field(le=150) and ticket_price_rs uses Field(ge=5). Invalid inputs return HTTP 422 before model inference.</td></tr><tr><td><strong>What does extra=&#x27;forbid&#x27; do?</strong></td><td>Rejects requests with unexpected fields (such as the leaking column gate_count_end_of_hour) with HTTP 422.</td></tr><tr><td><strong>Why JSON logging to stdout?</strong></td><td>One structured line per request/prediction collected by Docker/Kubernetes; no log files, no personal data.</td></tr><tr><td><strong>Why copy requirements.txt before code in Dockerfile?</strong></td><td>Docker layer caching - changing app code does not re-run pip install.</td></tr></table>
-        </section>
-        
-        <section class="card" id="M4">
-          <h2><span>M4 — Prabhjot Singh (S24CSEU1283)</span>
-              <span class="badge">Ops Lead · Edits .github/workflows/ci.yml</span></h2>
-          <p style="margin:4px 0 6px;color:#475569"><strong>What this commit does:</strong> Adds timeout-minutes: 10 to the GitHub Actions test job so a stalled workflow can never hang indefinitely.</p>
-          <div class="diff-box"><strong>Exact 1-Line Change:</strong>&#10;File: .github/workflows/ci.yml  (right under line 9)
+    <div class="step-title">Step 3 — Verify Green CI &amp; Submit Form ONCE (2 min)</div>
+    <ul>
+      <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
+      <li>Wait until <strong>all 5 teammates</strong> have pushed, then submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with your Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
+          Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>app/main.py, tests/test_api.py, Dockerfile, .dockerignore</code></li>
+    </ul>
+
+    <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
+    <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>How are the two client rules enforced?</strong></td><td>In Pydantic PredictRequest: nearby_offices uses Field(le=150) and ticket_price_rs uses Field(ge=5). Invalid inputs return HTTP 422 before model inference.</td></tr><tr><td><strong>What does extra=&#x27;forbid&#x27; do?</strong></td><td>Rejects requests with unexpected fields (such as the leaking column gate_count_end_of_hour) with HTTP 422.</td></tr><tr><td><strong>Why JSON logging to stdout?</strong></td><td>One structured line per request/prediction collected by Docker/Kubernetes; no log files, no personal data.</td></tr><tr><td><strong>Why copy requirements.txt before code in Dockerfile?</strong></td><td>Docker layer caching - changing app code does not re-run pip install.</td></tr></table>
+  </section>
+  <section class="card" id="M4">
+    <h2><span>M4 — Prabhjot Singh (S24CSEU1283)</span>
+        <span class="badge">Ops Lead · Edits .github/workflows/ci.yml</span></h2>
+    <p style="margin:4px 0 6px;color:#475569"><strong>What your commit does:</strong> Adds timeout-minutes: 10 to the GitHub Actions test job so a stalled workflow can never hang indefinitely.</p>
+    <div class="diff-box"><strong>Exact 1-Line Change (Zero Overlap With Other Teammates):</strong>&#10;File: .github/workflows/ci.yml  (right under line 9)
      runs-on: ubuntu-latest
 +    timeout-minutes: 10</div>
 
-          <div class="step-title">Step 1 — Accept Invite &amp; Verify Email (1 min)</div>
-          <ul>
-            <li>Accept invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
-            <li>Go to <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> and add <code>prabhjotsingh.s24cseu1283@bennett.edu.in</code> (or replace line 6 below with the email already on your GitHub account).</li>
-          </ul>
+    <div class="step-title">Step 1 — Accept Invite &amp; Enter Your GitHub Email (1 min)</div>
+    <ul>
+      <li>Accept Udbhav's invite: <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations</a></li>
+      <li>Check your verified email at <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> (also add <code>prabhjotsingh.s24cseu1283@bennett.edu.in</code> there so earlier commits link to your profile).</li>
+    </ul>
+    <div class="email-bar">
+      <label for="email3"><strong>Your GitHub Email:</strong></label>
+      <input id="email3" type="email" value="prabhjotsingh.s24cseu1283@bennett.edu.in" oninput="updateEmail(3, this.value)" placeholder="Paste your exact GitHub account email">
+      <span style="font-size:12px;color:#475569">Auto-updates the PowerShell script below</span>
+    </div>
 
-          <div class="step-title">Step 2 — Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyCode('code3', this)">Copy PowerShell</button>
-            <pre id="code3"># === PRABHJOT SINGH (M4 - Ops Lead | S24CSEU1283) ===
-# 1. Clone repo (or pull if already cloned)
-if (Test-Path &quot;MLOPS-ASSIGNMENT&quot;) { cd MLOPS-ASSIGNMENT; git pull --rebase origin main } else { git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git; cd MLOPS-ASSIGNMENT }
+    <div class="step-title">Step 2 — Option A: Click Copy, Paste Into Windows PowerShell &amp; Press Enter (2 min)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode('code3', this)">Copy PowerShell</button>
+      <pre id="code3"># === PRABHJOT SINGH (M4 - Ops Lead | S24CSEU1283) ===
+# STEP A: Replace with the EXACT email on YOUR GitHub account (github.com/settings/emails)
+$GH_EMAIL = &quot;prabhjotsingh.s24cseu1283@bennett.edu.in&quot;
 
-# 2. Set YOUR GitHub name &amp; email (add this email in GitHub &gt; Settings &gt; Emails first!)
+# Safety check: verify email &amp; git
+if ($GH_EMAIL -notlike &quot;*@*&quot; -or $GH_EMAIL -like &quot;*YOUR_*&quot;) { Write-Host &quot;STOP: Set `$GH_EMAIL to your real GitHub email first!&quot; -ForegroundColor Red; return }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host &quot;Git not installed - use the 60-second GitHub browser link instead!&quot; -ForegroundColor Yellow; return }
+
+# STEP B: Clean clone/sync inside your home folder (safe even if opened in System32)
+$dir = Join-Path $HOME &quot;MLOPS-ASSIGNMENT&quot;
+if (Test-Path (Join-Path $dir &quot;.git&quot;)) {
+    Set-Location $dir
+    git fetch origin main
+    git checkout main
+    git reset --hard origin/main
+} else {
+    git clone https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT.git $dir
+    Set-Location $dir
+}
+
+# STEP C: Set YOUR GitHub author identity
 git config user.name  &quot;Prabhjot Singh&quot;
-git config user.email &quot;prabhjotsingh.s24cseu1283@bennett.edu.in&quot;
+git config user.email $GH_EMAIL
 
-# 3. Apply your real Ops guard to .github/workflows/ci.yml (UTF-8 without BOM)
+# STEP D: Apply your exact 1-line edit to .github/workflows/ci.yml (UTF-8 no-BOM, preserves line endings)
 $f = (Resolve-Path &quot;.github\workflows\ci.yml&quot;).Path
 $t = [IO.File]::ReadAllText($f)
+$nl = if ($t.Contains(&quot;`r`n&quot;)) { &quot;`r`n&quot; } else { &quot;`n&quot; }
 if ($t -notmatch &quot;timeout-minutes&quot;) {
-    $t = $t.Replace(&quot;    runs-on: ubuntu-latest&quot;, &quot;    runs-on: ubuntu-latest`n    timeout-minutes: 10&quot;)
+    $t = $t.Replace(&quot;    runs-on: ubuntu-latest&quot;, (&quot;    runs-on: ubuntu-latest&quot; + $nl + &quot;    timeout-minutes: 10&quot;))
     [IO.File]::WriteAllText($f, $t)
 }
 
-# 4. Review your change, commit, and push
-git diff .github/workflows/ci.yml
-git add .github/workflows/ci.yml
-git commit -m &quot;Ops: add 10-minute timeout guard to GitHub Actions CI job&quot;
-git pull --rebase origin main
-git push origin main</pre>
-          </div>
+# STEP E: Review diff, commit, and conflict-proof push (auto-rebases if a teammate pushes at the same time)
+git diff &quot;.github/workflows/ci.yml&quot;
+git add &quot;.github/workflows/ci.yml&quot;
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+    Write-Host &quot;Nothing new to commit (already applied on main).&quot; -ForegroundColor Yellow
+} else {
+    git commit -m &quot;Ops: add 10-minute timeout guard to GitHub Actions CI job&quot;
+    for ($i = 1; $i -le 5; $i++) {
+        git pull --rebase origin main
+        git push origin main
+        if ($LASTEXITCODE -eq 0) { Write-Host &quot;SUCCESS! Pushed cleanly under $GH_EMAIL.&quot; -ForegroundColor Green; break }
+        Write-Host &quot;Another teammate pushed first - auto-rebasing and retrying ($i/5)...&quot; -ForegroundColor Yellow
+        Start-Sleep -Seconds 2
+    }
+}</pre>
+    </div>
 
-          <div class="step-title">Step 3 — Verify Green CI &amp; Fill Form (2 min)</div>
-          <ul>
-            <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
-            <li>If <code>git push</code> says <em>rejected (fetch first)</em>, run: <code>git pull --rebase origin main; git push origin main</code></li>
-            <li>Once <strong>all 5 teammates</strong> have pushed, submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
-                Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>.github/workflows/ci.yml, k8s/deployment.yaml, k8s/service.yaml, src/mp290/selfcheck.py, vercel.json, api/index.py</code></li>
-          </ul>
+    <div class="web-box">
+      <strong>Option B (No Git Installed? 60 Seconds in Browser):</strong>
+      Click <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/edit/main/.github/workflows/ci.yml" target="_blank">Open .github/workflows/ci.yml in GitHub Editor ↗</a> →
+      add the exact green <code>+</code> line shown above (keep leading spaces) →
+      click <strong>Commit changes</strong> → message: <code>Ops: add 10-minute timeout guard to GitHub Actions CI job</code> →
+      choose <strong>Commit directly to the main branch</strong>.
+    </div>
 
-          <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
-          <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>What does .github/workflows/ci.yml run on push?</strong></td><td>Ubuntu runner, Python 3.12, pip install -r requirements.txt, then pytest -v (synthetic test data, no raw CSVs needed).</td></tr><tr><td><strong>Readiness vs liveness probes in k8s/deployment.yaml?</strong></td><td>Readiness (/health, 5s delay) controls whether traffic is routed; liveness (/health, 20s delay) controls pod restarts and waits longer so model loading finishes.</td></tr><tr><td><strong>How does Service mp290-svc connect to Deployment mp290-api?</strong></td><td>Selector app: mp290-api matches the 3 Pod labels; port 80 forwards to containerPort 8000.</td></tr><tr><td><strong>What does python -m mp290.selfcheck verify?</strong></td><td>All 47 automated rubric checks (sections A-L + git authors/tracked files).</td></tr></table>
-        </section>
-        
+    <div class="step-title">Step 3 — Verify Green CI &amp; Submit Form ONCE (2 min)</div>
+    <ul>
+      <li>Check <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/actions" target="_blank">GitHub Actions</a> (~30s) → confirm a <strong>green checkmark ✅</strong>.</li>
+      <li>Wait until <strong>all 5 teammates</strong> have pushed, then submit <a href="https://forms.cloud.microsoft/r/9ZPB1ZzcAK" target="_blank">the Microsoft Form</a> <strong>ONCE</strong> (signed in with your Bennett account) before <strong>Sun 29 Nov 2026, 11:59 PM</strong>.<br>
+          Group: <code>G134</code> · Problem: <code>MP290</code> · Repo: <code>https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</code> · Planned files: <code>.github/workflows/ci.yml, k8s/deployment.yaml, k8s/service.yaml, src/mp290/selfcheck.py, vercel.json, api/index.py</code></li>
+    </ul>
+
+    <div class="step-title">Quick Viva Q&amp;A (2-Min Prep for Next Week's Lab)</div>
+    <table><tr><th style="width:36%">Question</th><th>Answer</th></tr><tr><td><strong>What does .github/workflows/ci.yml run on push?</strong></td><td>Ubuntu runner, Python 3.12, pip install -r requirements.txt, then pytest -v (synthetic test data, no raw CSVs needed).</td></tr><tr><td><strong>Readiness vs liveness probes in k8s/deployment.yaml?</strong></td><td>Readiness (/health, 5s delay) controls whether traffic is routed; liveness (/health, 20s delay) controls pod restarts and waits longer so model loading finishes.</td></tr><tr><td><strong>How does Service mp290-svc connect to Deployment mp290-api?</strong></td><td>Selector app: mp290-api matches the 3 Pod labels; port 80 forwards to containerPort 8000.</td></tr><tr><td><strong>What does python -m mp290.selfcheck verify?</strong></td><td>All 47 automated rubric checks (sections A-L + git authors/tracked files).</td></tr></table>
+  </section>
 
   <section class="card" id="help">
-    <h2><span>Troubleshooting &amp; No-Git Backup</span><span class="badge">Quick Fixes</span></h2>
+    <h2><span>Troubleshooting</span><span class="badge">Quick Fixes</span></h2>
     <ul>
-      <li><strong>Don't have Git installed on Windows?</strong> Do it in your browser in 2 minutes: open <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT" target="_blank">https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT</a>, click your assigned file, click the ✏️ <strong>Edit</strong> icon, add the 1 line shown in your block, and click <strong>Commit changes → Commit directly to main</strong>.</li>
-      <li><strong><code>git push</code> says 403 / Permission denied?</strong> Confirm you accepted the invite at <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">/invitations</a> and signed into GitHub with your own account.</li>
-      <li><strong><code>git push</code> says rejected (fetch first)?</strong> Someone else pushed right before you. Run: <code>git pull --rebase origin main; git push origin main</code></li>
+      <li><strong><code>git push</code> says 403 / Permission denied?</strong> Accept the invite at <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/invitations" target="_blank">/invitations</a> and make sure Git Credential Manager is signed into <em>your</em> GitHub account (not a friend's).</li>
+      <li><strong>Commit doesn't show your avatar on GitHub?</strong> Add the email you used in <code>$GH_EMAIL</code> at <a href="https://github.com/settings/emails" target="_blank">github.com/settings/emails</a> and verify it — GitHub links past commits retroactively.</li>
       <li><strong>Actions turned red ❌?</strong> Open <a href="https://github.com/udbhav968-creator/MLOPS-ASSIGNMENT/commits/main" target="_blank">commits</a>, click your commit, click <strong>Revert</strong>, and tell Udbhav before anyone submits the form.</li>
     </ul>
   </section>
 
-  <div class="footer">Generated 29 Nov 2026, 12:33 PM · Live App: <a href="https://mlops-assignment-nu.vercel.app" target="_blank">https://mlops-assignment-nu.vercel.app</a></div>
+  <div class="footer">Generated 29 Nov 2026, 12:40 PM · Live App: <a href="https://mlops-assignment-nu.vercel.app" target="_blank">https://mlops-assignment-nu.vercel.app</a></div>
 </div>
 <script>
+function updateEmail(idx, val) {
+  const pre = document.getElementById('code' + idx);
+  pre.textContent = pre.textContent.replace(/\$GH_EMAIL = "[^"]*"/, '$GH_EMAIL = "' + val.trim() + '"');
+}
 function copyCode(id, btn) {
-  const text = document.getElementById(id).innerText;
+  const text = document.getElementById(id).textContent;
   navigator.clipboard.writeText(text).then(() => {
     const old = btn.textContent;
     btn.textContent = 'Copied!';
