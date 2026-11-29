@@ -46,6 +46,7 @@ def test_predict_returns_a_number(client):
     ("ticket_price_rs", 4.99),        # client rule 2
     ("line", "Green Line"),
     ("hour", 24),
+    ("rain_mm", -1.0),                # negative rainfall rejected (ge=0)
 ])
 def test_bad_input_gets_422(client, field, value):
     assert client.post("/predict", json={**GOOD, field: value}).status_code == 422
