@@ -1,11 +1,11 @@
 """The prediction service, tested with FastAPI's TestClient and a tiny model."""
 
 import pytest
+from conftest import CATEGORICAL, NUMERIC
 from fastapi.testclient import TestClient
 
 import app.main as service
 from mp290.model import build_pipeline
-from conftest import NUMERIC, CATEGORICAL
 
 GOOD = {"hour": 18, "nearby_offices": 60, "temp_c": 30.5, "rain_mm": 2.0,
         "feeder_buses": 20, "ticket_price_rs": 35, "day_type": "weekday", "line": "Red Line"}

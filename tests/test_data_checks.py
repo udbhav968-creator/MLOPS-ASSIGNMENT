@@ -1,10 +1,16 @@
 """The seven data checks and the cleaning that follows them."""
 
-from mp290.cleaning import clean_train
-from mp290.profiling import (check_duplicate_rows, check_leaking_column,
-                             check_spelling_variants, check_stuck_sensor,
-                             check_target_typos, check_unit_mixup, run_all_checks)
 import pandas as pd
+
+from mp290.cleaning import clean_train
+from mp290.profiling import (
+    check_duplicate_rows,
+    check_spelling_variants,
+    check_stuck_sensor,
+    check_target_typos,
+    check_unit_mixup,
+    run_all_checks,
+)
 
 
 def test_clean_data_has_no_problems_except_the_leak(small_train, holdout_columns):
