@@ -384,7 +384,7 @@ def build_docx(path: Path):
     h = d.add_heading("M5 — Udbhav (S24CSEU0095) · Monitoring Lead & Repo Owner", level=1)
     h.runs[0].font.color.rgb = RGBColor(0x0e, 0x74, 0x90)
     d.add_paragraph(f"1. Invite all 4 teammates at {REPO_URL}/settings/access and confirm repo opens in an Incognito browser window (Public).", style="List Number")
-    d.add_paragraph(f"2. Share this guide so each teammate pushes their own 1-line commit from their own account.", style="List Number")
+    d.add_paragraph("2. Share this guide so each teammate pushes their own 1-line commit from their own account.", style="List Number")
     d.add_paragraph(f"3. Confirm all commits appear at {REPO_URL}/commits/main and latest run at {REPO_URL}/actions is GREEN.", style="List Number")
     d.add_paragraph(f"4. Confirm live endpoints: {LIVE_URL}/health and {LIVE_URL}/stats.", style="List Number")
     d.add_paragraph(f"5. Freeze pushes and have all 5 submit {FORM_URL} ONCE before {DEADLINE}.", style="List Number")
@@ -509,7 +509,7 @@ def build_html(path: Path):
     <table><tr><th style="width:36%">Question</th><th>Answer</th></tr>{viva_rows}</table>
   </section>""")
 
-    page = f"""<!DOCTYPE html>
+    page = rf"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
