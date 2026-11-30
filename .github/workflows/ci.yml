@@ -16,5 +16,9 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Lint
+        run: |
+          pip install ruff
+          ruff check . --select F,I
       - name: Run tests
         run: pytest -v
