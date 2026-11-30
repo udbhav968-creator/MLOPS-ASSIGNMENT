@@ -13,8 +13,12 @@ function works on any file the checks have been run on.
 
 import pandas as pd
 
-from mp290.profiling import (check_leaking_column, check_unit_mixup,
-                             target_typo_mask, TARGET)
+from mp290.profiling import (
+    TARGET,
+    check_leaking_column,
+    check_unit_mixup,
+    target_typo_mask,
+)
 
 
 def clean_train(df: pd.DataFrame, holdout_columns: list[str]) -> pd.DataFrame:

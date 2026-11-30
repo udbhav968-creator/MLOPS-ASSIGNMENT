@@ -11,7 +11,6 @@ import hashlib
 import re
 import sqlite3
 import subprocess
-from pathlib import Path
 
 import pandas as pd
 import yaml
@@ -48,7 +47,7 @@ def section_a():
 def section_b():
     tests = list((ROOT / "tests").glob("test_*.py"))
     text = "".join(t.read_text(encoding="utf-8") for t in tests)
-    n = len(re.findall(r"^def test_", text, re.M))
+    n = len(re.findall(r"^def test_", text, re.MULTILINE))
     check("B", "3+ pytest tests", n >= 3, f"{n} found")
     check("B", "a TestClient test", "TestClient" in text)
     check("B", "tests do not read the CSVs", "read_csv" not in text)
@@ -115,7 +114,7 @@ def section_f():
     check("F", "POST /predict and GET /health", '@app.post("/predict"' in app and '@app.get("/health")' in app)
     fields = ["hour", "nearby_offices", "temp_c", "rain_mm", "feeder_buses",
               "ticket_price_rs", "day_type", "line"]
-    check("F", "every request field in the schema", all(re.search(rf"^\s+{f}:", app, re.M) for f in fields))
+    check("F", "every request field in the schema", all(re.search(rf"^\s+{f}:", app, re.MULTILINE) for f in fields))
     check("F", "rule 1: nearby_offices le=150", re.search(r"nearby_offices:.*le=150", app))
     check("F", "rule 2: ticket_price_rs ge=5", re.search(r"ticket_price_rs:.*ge=5", app))
 
