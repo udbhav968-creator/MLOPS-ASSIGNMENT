@@ -26,16 +26,17 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
+import docx
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
 import pandas as pd
 import yaml
-import docx
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -159,7 +160,7 @@ def gather() -> dict:
                 "svc": svc["metadata"]["name"], "svc_port": svc["spec"]["ports"][0]["port"],
                 "target": svc["spec"]["ports"][0]["targetPort"], "type": svc["spec"].get("type")}
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    f["docker_base"] = re.search(r"^FROM\s+(\S+)", dockerfile, re.M).group(1)
+    f["docker_base"] = re.search(r"^FROM\s+(\S+)", dockerfile, re.MULTILINE).group(1)
     ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
     job = next(iter(ci["jobs"].values()))
     f["ci_runner"] = job["runs-on"]
@@ -340,7 +341,7 @@ def PAGEBREAK(): return ("break",)
 def report_blocks(f) -> list:
     k, iss = f["k8s"], f["issues"]
     B = [("title", "Metro Station Crowd Prediction (Dehradun)",
-          f"SCSE3040 MLOps Mini Project - Group G134 - Problem MP290 - Project report"),
+          "SCSE3040 MLOps Mini Project - Group G134 - Problem MP290 - Project report"),
          P(f"Bennett University - Faculty: Dr. Ravi Pratap - Batch 18. Generated {f['generated']} "
            f"from commit `{f['commit']}` by `docs/build_docs.py`; every number below is read from "
            f"the project's own outputs."),
@@ -431,7 +432,7 @@ def report_blocks(f) -> list:
              f"(PSI {f['psi'][f['most_drifted']]:.4f}; above 0.25 means a big shift)."
              + (f" Train range {f['offices_train'][0]}-{f['offices_train'][1]}, later range "
                 f"{f['offices_later'][0]}-{f['offices_later'][1]}." if f["has_data"] and f["most_drifted"] == "nearby_offices" else ""),
-             f"v1 MAE on later.csv per line: " + ", ".join(f"{g} {m:.2f}" for g, m in f["mae_by_group"].items())
+             "v1 MAE on later.csv per line: " + ", ".join(f"{g} {m:.2f}" for g, m in f["mae_by_group"].items())
              + f" -> worst served: **{f['worst_group']}**.",
              f"later.csv sorted by date: first 70% ({f['first_rows']} rows) joins training, "
              f"last 30% ({f['check_rows']} rows) is the check set."),
