@@ -26,3 +26,19 @@ def test_split_later_is_by_date():
     first, last = split_later(df, 0.7)
     assert len(first) == 7 and len(last) == 3
     assert first["date"].max() < last["date"].min()
+
+
+def test_drift_alerts_flag_only_shifted_columns():
+    from mp290.drift_check import drift_alerts
+    rng = np.random.default_rng(2)
+    ref = pd.DataFrame({"a": rng.normal(40, 10, 2000), "b": rng.normal(5, 1, 2000)})
+    cur = pd.DataFrame({"a": rng.normal(80, 10, 2000), "b": rng.normal(5, 1, 2000)})
+    result = drift_alerts(ref, cur, ["a", "b"], threshold=0.25)
+    assert result["alert"] is True and result["drifted"] == ["a"]
+    assert drift_alerts(ref, ref, ["a", "b"])["alert"] is False
+
+
+def test_drift_check_reports_missing_columns():
+    from mp290.drift_check import missing_columns
+    df = pd.DataFrame({"hour": [1], "temp_c": [20.0]})
+    assert missing_columns(df, ["hour", "temp_c", "rain_mm"]) == ["rain_mm"]

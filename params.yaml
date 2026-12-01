@@ -31,6 +31,7 @@ retrain:                   # v2 and the client's promotion rule
 
 monitoring:
   psi_bins: 10
+  psi_alert_threshold: 0.25   # drift_check.py flags a column above this
 
 outputs:
   model_path: models/model.joblib
