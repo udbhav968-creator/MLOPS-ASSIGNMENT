@@ -70,3 +70,48 @@ def test_one_json_log_line_per_prediction(client, capsys):
     assert events.count("prediction") == 1
     pred = next(l for l in lines if l["event"] == "prediction")
     assert pred["line"] == "Red Line" and "prediction" in pred
+
+
+def test_batch_predicts_every_item(client):
+    items = [GOOD, {**GOOD, "line": "Yellow Line"}, {**GOOD, "hour": 8}]
+    r = client.post("/predict/batch", json={"items": items})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] == 3 and len(body["predictions"]) == 3
+    single = client.post("/predict", json=GOOD).json()["entries_per_hour"]
+    assert body["predictions"][0] == single          # same model, same answer
+
+
+@pytest.mark.parametrize("items", [
+    [],                                              # empty batch
+    [GOOD, {**GOOD, "nearby_offices": 151}],         # one item breaks client rule 1
+    [{**GOOD, "ticket_price_rs": 3}],                # client rule 2
+])
+def test_bad_batch_gets_422(client, items):
+    assert client.post("/predict/batch", json={"items": items}).status_code == 422
+
+
+def test_batch_size_limit(client):
+    too_many = [GOOD] * (service.MAX_BATCH + 1)
+    assert client.post("/predict/batch", json={"items": too_many}).status_code == 422
+
+
+def test_request_id_is_returned_and_reused(client):
+    r = client.get("/health")
+    assert len(r.headers["X-Request-ID"]) == 32      # generated when none is sent
+    r = client.get("/health", headers={"X-Request-ID": "abc-123"})
+    assert r.headers["X-Request-ID"] == "abc-123"    # a safe incoming id is kept
+    r = client.get("/health", headers={"X-Request-ID": "bad id with spaces"})
+    assert r.headers["X-Request-ID"] != "bad id with spaces"
+
+
+def test_metrics_count_predictions_and_rejections(client):
+    before = client.get("/metrics").json()
+    client.post("/predict", json=GOOD)
+    client.post("/predict/batch", json={"items": [GOOD, GOOD]})
+    client.post("/predict", json={**GOOD, "nearby_offices": 999})
+    after = client.get("/metrics").json()
+    assert after["predictions_total"] - before["predictions_total"] == 3
+    assert after["rejected_total"] - before["rejected_total"] == 1
+    assert after["requests_total"] - before["requests_total"] == 4
+    assert after["avg_latency_ms"] is not None and after["model_loaded"] is True

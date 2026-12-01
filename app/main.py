@@ -1,8 +1,11 @@
 """
 MP290 prediction service.
 
-  POST /predict  -> {"entries_per_hour": <float>}
-  GET  /health   -> {"status": "ok", ...}
+  POST /predict        -> {"entries_per_hour": <float>}
+  POST /predict/batch  -> {"count": n, "predictions": [...]}  (up to 500 items)
+  GET  /health         -> {"status": "ok", ...}
+  GET  /metrics        -> request, prediction and latency counters
+  GET  /stats          -> model results from reports/findings.yaml
 
 The client's two rules live in the request schema, so a bad request is
 rejected with 422 by pydantic and never reaches the model:
@@ -13,8 +16,11 @@ rejected with 422 by pydantic and never reaches the model:
 import json
 import logging
 import os
+import re
 import sys
+import threading
 import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -38,6 +44,8 @@ if not MODEL_PATH.exists():
             MODEL_PATH = _alt
             break
 MODEL_VERSION = os.getenv("MODEL_VERSION", "champion")
+MAX_BATCH = 500                                   # largest batch one request may send
+REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
 # ---------- JSON logging: one line per event, to stdout, no personal data ----------
@@ -90,9 +98,47 @@ class PredictResponse(BaseModel):
     model_version: str
 
 
+class BatchPredictRequest(BaseModel):
+    """Many station-hours in one call. Every item obeys the same rules as /predict."""
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[PredictRequest] = Field(..., min_length=1, max_length=MAX_BATCH)
+
+
+class BatchPredictResponse(BaseModel):
+    count: int
+    predictions: list[float]
+    model_version: str
+
+
 def log_event(message: str, level: int = logging.INFO, **fields) -> None:
     """Write one JSON line. Only technical fields: never a person's details."""
     logger.log(level, message, extra={"extra_fields": {"event": message, **fields}})
+
+
+# ---------- in-memory service metrics (per process; reset on restart) ----------
+_metrics_lock = threading.Lock()
+METRICS = {"started_at": time.time(), "requests_total": 0, "responses_by_status": {},
+           "predictions_total": 0, "rejected_total": 0, "latency_ms_sum": 0.0}
+
+
+def record_request(status: int, latency_ms: float) -> None:
+    with _metrics_lock:
+        METRICS["requests_total"] += 1
+        key = str(status)
+        METRICS["responses_by_status"][key] = METRICS["responses_by_status"].get(key, 0) + 1
+        METRICS["latency_ms_sum"] += latency_ms
+        if status == 422:
+            METRICS["rejected_total"] += 1
+
+
+def record_predictions(n: int) -> None:
+    with _metrics_lock:
+        METRICS["predictions_total"] += n
+
+
+def request_id_of(request: Request) -> str | None:
+    return getattr(request.state, "request_id", None)
 
 
 # ---------- app ----------
@@ -119,16 +165,23 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="MP290 Metro Station Crowd", version="1.0", lifespan=lifespan)
+app = FastAPI(title="MP290 Metro Station Crowd", version="1.1", lifespan=lifespan)
 
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
+    # reuse the caller's X-Request-ID if it is safe, otherwise make one, so a
+    # request can be followed through every log line it produces
+    incoming = request.headers.get("x-request-id", "")
+    request_id = incoming if REQUEST_ID_PATTERN.fullmatch(incoming) else uuid.uuid4().hex
+    request.state.request_id = request_id
     start = time.perf_counter()
     response = await call_next(request)
-    log_event("request", method=request.method, path=request.url.path,
-              status=response.status_code,
-              latency_ms=round((time.perf_counter() - start) * 1000, 2))
+    latency_ms = round((time.perf_counter() - start) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    record_request(response.status_code, latency_ms)
+    log_event("request", request_id=request_id, method=request.method,
+              path=request.url.path, status=response.status_code, latency_ms=latency_ms)
     return response
 
 
@@ -136,7 +189,8 @@ async def log_requests(request: Request, call_next):
 async def rejected(request: Request, exc: RequestValidationError):
     # log which fields broke the rules, not the values that were sent
     fields = [".".join(str(p) for p in e["loc"][1:]) for e in exc.errors()]
-    log_event("request_rejected", logging.WARNING, path=request.url.path, fields=fields)
+    log_event("request_rejected", logging.WARNING, request_id=request_id_of(request),
+              path=request.url.path, fields=fields)
     return JSONResponse(status_code=422, content={"detail": jsonable(exc.errors())})
 
 
@@ -203,15 +257,53 @@ def stats() -> dict:
 
 @app.post("/predict", response_model=PredictResponse)
 @app.post("/api/predict", response_model=PredictResponse)
-def predict(req: PredictRequest) -> PredictResponse:
+def predict(req: PredictRequest, request: Request) -> PredictResponse:
     current = get_model()                     # loaded once, outside the timing
     start = time.perf_counter()
     features = pd.DataFrame([req.model_dump()])
     value = float(current.predict(features)[0])
-    log_event("prediction", line=req.line, day_type=req.day_type, hour=req.hour,
-              prediction=round(value, 1), model_version=MODEL_VERSION,
+    record_predictions(1)
+    log_event("prediction", request_id=request_id_of(request), line=req.line,
+              day_type=req.day_type, hour=req.hour, prediction=round(value, 1),
+              model_version=MODEL_VERSION,
               latency_ms=round((time.perf_counter() - start) * 1000, 2))
     return PredictResponse(entries_per_hour=round(value, 1), model_version=MODEL_VERSION)
+
+
+@app.post("/predict/batch", response_model=BatchPredictResponse)
+@app.post("/api/predict/batch", response_model=BatchPredictResponse)
+def predict_batch(req: BatchPredictRequest, request: Request) -> BatchPredictResponse:
+    """Predict up to MAX_BATCH station-hours at once, e.g. a whole day for planning."""
+    current = get_model()
+    start = time.perf_counter()
+    features = pd.DataFrame([item.model_dump() for item in req.items])
+    values = [round(float(v), 1) for v in current.predict(features)]
+    record_predictions(len(values))
+    lines = features["line"].value_counts().to_dict()
+    log_event("batch_prediction", request_id=request_id_of(request), count=len(values),
+              lines=lines, model_version=MODEL_VERSION,
+              latency_ms=round((time.perf_counter() - start) * 1000, 2))
+    return BatchPredictResponse(count=len(values), predictions=values,
+                                model_version=MODEL_VERSION)
+
+
+@app.get("/metrics")
+@app.get("/api/metrics")
+def metrics() -> dict:
+    """Simple service counters for monitoring (per process, reset on restart)."""
+    with _metrics_lock:
+        requests_total = METRICS["requests_total"]
+        return {
+            "uptime_seconds": round(time.time() - METRICS["started_at"], 1),
+            "requests_total": requests_total,
+            "responses_by_status": dict(METRICS["responses_by_status"]),
+            "predictions_total": METRICS["predictions_total"],
+            "rejected_total": METRICS["rejected_total"],
+            "avg_latency_ms": round(METRICS["latency_ms_sum"] / requests_total, 2)
+            if requests_total else None,
+            "model_loaded": model is not None,
+            "model_version": MODEL_VERSION,
+        }
 
 
 DASHBOARD_HTML = """<!DOCTYPE html>
