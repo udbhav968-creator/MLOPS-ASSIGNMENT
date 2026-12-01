@@ -197,6 +197,44 @@ curl -X POST https://mlops-assignment-nu.vercel.app/predict \
 
 ---
 
+## ✨ Service & Monitoring Enhancements (v1.1)
+
+### Batch predictions: `POST /predict/batch`
+Predict up to **500** station-hours in one call, for example a whole day for gate planning. Every item obeys the same two client rules, so one bad item returns **HTTP 422** for the whole batch.
+
+```powershell
+$batch = '{"items": [
+  {"hour": 8,  "nearby_offices": 90, "temp_c": 24, "rain_mm": 0, "feeder_buses": 20, "ticket_price_rs": 35, "day_type": "weekday", "line": "Yellow Line"},
+  {"hour": 18, "nearby_offices": 90, "temp_c": 30, "rain_mm": 2, "feeder_buses": 25, "ticket_price_rs": 35, "day_type": "weekday", "line": "Yellow Line"}
+]}'
+Invoke-RestMethod -Uri "http://localhost:8000/predict/batch" -Method Post -ContentType "application/json" -Body $batch
+# -> count: 2, predictions: [...], model_version: champion
+```
+
+### Request tracing: `X-Request-ID`
+Every response carries an `X-Request-ID` header, and the same id appears in every JSON log line of that request (`request`, `prediction`, `batch_prediction`, `request_rejected`). A caller can send its own id (letters, digits, `.`, `_`, `-`, up to 64 characters); anything else is replaced by a generated one.
+
+### Service metrics: `GET /metrics`
+Live counters for monitoring: `requests_total`, `responses_by_status`, `predictions_total`, `rejected_total` (HTTP 422), `avg_latency_ms`, `uptime_seconds` and `model_loaded`. Counters are kept per process and reset on restart (on Vercel, per serverless instance).
+
+### Drift check command: `python -m mp290.drift_check <file.csv>`
+Checks any new batch of data against the cleaned `train.csv` with the same PSI method as the pipeline, and flags columns above `monitoring.psi_alert_threshold` in `params.yaml` (0.25).
+
+```powershell
+python -m mp290.drift_check data/raw/later.csv          # table, flags nearby_offices
+python -m mp290.drift_check data/raw/later.csv --json   # machine-readable
+```
+
+Exit code **0** = no drift, **1** = drift alert, **2** = missing columns, so a scheduled job or CI step can stop when the data has moved.
+
+### One-command check: `scripts/run_all.ps1`
+```powershell
+.\scripts\run_all.ps1             # data checks, tests, self-check, drift check
+.\scripts\run_all.ps1 -Pipeline   # also re-trains (rewrites mlflow.db, model, findings)
+```
+
+---
+
 ## 🐳 Docker & Kubernetes Infrastructure
 
 ### Containerization (`Dockerfile`)
@@ -256,6 +294,7 @@ kubectl get pods -l app=mp290-api
 │   ├── monitor.py                # Decile-binned PSI & per-group MAE calculations
 │   ├── retrain.py                # v2 recency-weighted retraining & promotion rule
 │   ├── pipeline.py               # Complete end-to-end orchestration pipeline
+│   ├── drift_check.py            # PSI drift alert command for new data (exit code 1 = drift)
 │   └── selfcheck.py              # Pre-submission rubric compliance verification
 ├── tests/
 │   ├── conftest.py               # Synthetic fixtures (no CSV reads in tests)
@@ -305,6 +344,9 @@ pytest -v
 
 # 5. Run the 47-Point Pre-Submission Self-Check
 python -m mp290.selfcheck
+
+# 5b. Drift check on new data (exit code 1 = drift alert)
+python -m mp290.drift_check data/raw/later.csv
 
 # 6. Launch Experiment Tracking UI
 mlflow ui --backend-store-uri sqlite:///mlflow.db
