@@ -1,0 +1,59 @@
+name: monitor
+
+# Scheduled drift monitoring. Every Monday (and on demand from the Actions tab)
+# it compares the newest data in the repository with the training data's
+# reference profile, using the same PSI as the pipeline. It needs no training
+# data: the profile (reports/reference_profile.json) is enough.
+#
+# The result is the job summary table and a drift-report artifact. Drift is
+# shown as a warning, not a failure, because it calls for a person to look
+# (retrain, then `python -m mp290.registry` if a rollback is needed), not for
+# a red build.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"            # Mondays 03:17 UTC (08:47 IST)
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "CSV to check"
+        default: data/raw/holdout_features.csv
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHECK_FILE: ${{ github.event.inputs.file || 'data/raw/holdout_features.csv' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Drift check against the reference profile
+        run: |
+          set +e
+          python -m mp290.drift_check "$CHECK_FILE" --reference reports/reference_profile.json --markdown >> "$GITHUB_STEP_SUMMARY"
+          python -m mp290.drift_check "$CHECK_FILE" --reference reports/reference_profile.json --json > drift-report.json
+          code=$?
+          set -e
+          if [ "$code" -eq 1 ]; then
+            drifted=$(python -c "import json; print(', '.join(json.load(open('drift-report.json'))['drifted']))")
+            echo "::warning title=Data drift::PSI above the alert threshold for: $drifted. See the job summary."
+          elif [ "$code" -ne 0 ]; then
+            echo "::error title=Drift check failed::exit code $code"
+            exit "$code"
+          fi
+      - name: Upload drift report
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: drift-report.json
