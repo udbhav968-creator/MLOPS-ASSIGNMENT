@@ -6,6 +6,8 @@ MP290 prediction service.
   GET  /health         -> {"status": "ok", ...}
   GET  /metrics        -> request, prediction and latency counters
   GET  /stats          -> model results from reports/findings.yaml
+  GET  /monitor        -> live drift of recent requests vs the training data
+  GET  /monitor/ui     -> monitoring dashboard (auto-refreshing page)
 
 The client's two rules live in the request schema, so a bad request is
 rejected with 422 by pydantic and never reaches the model:
@@ -32,6 +34,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.monitoring import LiveMonitor, load_profile
+
 MODEL_PATH = Path(os.getenv("MODEL_PATH", Path(__file__).resolve().parents[1] / "models" / "model.joblib"))
 if not MODEL_PATH.exists():
     for _alt in [
@@ -46,6 +50,8 @@ if not MODEL_PATH.exists():
 MODEL_VERSION = os.getenv("MODEL_VERSION", "champion")
 MAX_BATCH = 500                                   # largest batch one request may send
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,64}")
+MONITOR_WINDOW = int(os.getenv("MONITOR_WINDOW", "1000"))
+MONITOR_MIN_SAMPLES = int(os.getenv("MONITOR_MIN_SAMPLES", "200"))
 
 
 # ---------- JSON logging: one line per event, to stdout, no personal data ----------
@@ -143,15 +149,41 @@ def request_id_of(request: Request) -> str | None:
 
 # ---------- app ----------
 model = None
+model_meta = None          # {"version": 2, "alias": "champion", ...} from models/model_meta.json
+monitor = None             # LiveMonitor; tests can replace `app.main.monitor` directly
+
+
+def read_model_meta() -> dict | None:
+    """Which registry version the model file is (written by the pipeline and mp290.registry)."""
+    try:
+        with open(MODEL_PATH.with_name("model_meta.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 
 
 def get_model():
     """Load the champion model once; tests can set `app.main.model` directly."""
-    global model
+    global model, model_meta
     if model is None:
         model = joblib.load(MODEL_PATH)
-        log_event("model_loaded", path=str(MODEL_PATH), model_version=MODEL_VERSION)
+        model_meta = read_model_meta()
+        log_event("model_loaded", path=str(MODEL_PATH), model_version=MODEL_VERSION,
+                  registry_version=(model_meta or {}).get("version"))
     return model
+
+
+def get_monitor() -> LiveMonitor:
+    global monitor
+    if monitor is None:
+        here = Path(__file__).resolve()
+        profile = load_profile([here.parents[1] / "reports" / "reference_profile.json",
+                                here.parent / "reference_profile.json",
+                                Path.cwd() / "reports" / "reference_profile.json"])
+        monitor = LiveMonitor(profile, MONITOR_WINDOW, MONITOR_MIN_SAMPLES)
+        log_event("monitor_ready", reference_available=profile is not None,
+                  window=MONITOR_WINDOW, min_samples=MONITOR_MIN_SAMPLES)
+    return monitor
 
 
 @asynccontextmanager
@@ -165,7 +197,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="MP290 Metro Station Crowd", version="1.1", lifespan=lifespan)
+app = FastAPI(title="MP290 Metro Station Crowd", version="1.2", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -208,7 +240,8 @@ def health() -> dict:
             get_model()
         except Exception:
             pass
-    return {"status": "ok", "model_loaded": model is not None, "model_version": MODEL_VERSION}
+    return {"status": "ok", "model_loaded": model is not None, "model_version": MODEL_VERSION,
+            "registry_version": (model_meta or {}).get("version")}
 
 
 @app.get("/stats")
@@ -263,6 +296,7 @@ def predict(req: PredictRequest, request: Request) -> PredictResponse:
     features = pd.DataFrame([req.model_dump()])
     value = float(current.predict(features)[0])
     record_predictions(1)
+    get_monitor().record([req.model_dump()], [value])
     log_event("prediction", request_id=request_id_of(request), line=req.line,
               day_type=req.day_type, hour=req.hour, prediction=round(value, 1),
               model_version=MODEL_VERSION,
@@ -279,6 +313,7 @@ def predict_batch(req: BatchPredictRequest, request: Request) -> BatchPredictRes
     features = pd.DataFrame([item.model_dump() for item in req.items])
     values = [round(float(v), 1) for v in current.predict(features)]
     record_predictions(len(values))
+    get_monitor().record(features.to_dict("records"), values)
     lines = features["line"].value_counts().to_dict()
     log_event("batch_prediction", request_id=request_id_of(request), count=len(values),
               lines=lines, model_version=MODEL_VERSION,
@@ -304,6 +339,32 @@ def metrics() -> dict:
             "model_loaded": model is not None,
             "model_version": MODEL_VERSION,
         }
+
+
+@app.get("/monitor")
+@app.get("/api/monitor")
+def monitor_status() -> dict:
+    """Live drift of the recent requests against the training data's reference profile."""
+    snap = get_monitor().snapshot()
+    snap["model_version"] = MODEL_VERSION
+    snap["registry_version"] = (model_meta or {}).get("version")
+    return snap
+
+
+@app.get("/monitor/reference")
+@app.get("/api/monitor/reference")
+def monitor_reference():
+    """The reference profile the monitor compares against (bin edges and shares)."""
+    profile = get_monitor().profile
+    if profile is None:
+        return JSONResponse(status_code=404, content={"detail": "no reference profile loaded"})
+    return profile
+
+
+@app.get("/monitor/ui", response_class=HTMLResponse)
+@app.get("/api/monitor/ui", response_class=HTMLResponse)
+def monitor_ui() -> str:
+    return MONITOR_HTML
 
 
 DASHBOARD_HTML = """<!DOCTYPE html>
@@ -515,6 +576,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     </div>
     <div style="display:flex; gap:12px; align-items:center;">
       <div class="status-pill"><div class="status-dot"></div><span id="champLabel">Model: @champion</span></div>
+      <a href="/monitor/ui" class="docs-btn">Monitoring</a>
       <a href="/docs" target="_blank" class="docs-btn">Swagger Docs ↗</a>
     </div>
   </header>
@@ -732,3 +794,201 @@ def index() -> str:
     """Frontend web interface for station crowd prediction and gate management."""
     return DASHBOARD_HTML
 
+
+
+MONITOR_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Monitoring · MP290</title>
+  <style>
+    :root { --bg:#0b111a; --card:#151d2a; --line:#233147; --text:#e2e8f0; --muted:#94a3b8;
+            --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Inter,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text);
+           padding:24px; line-height:1.5; }
+    .wrap { max-width:1200px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+             border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:20px; }
+    h1 { font-size:22px; } h2 { font-size:16px; margin-bottom:12px; }
+    .sub { color:var(--muted); font-size:13px; }
+    a.btn, button { background:var(--card); color:var(--text); border:1px solid var(--line);
+                    padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600;
+                    text-decoration:none; cursor:pointer; }
+    button:hover, a.btn:hover { border-color:var(--accent); }
+    .pill { padding:6px 14px; border-radius:999px; font-weight:700; font-size:13px; border:1px solid; }
+    .ok { color:var(--ok); border-color:var(--ok); } .drift { color:var(--bad); border-color:var(--bad); }
+    .collecting, .no_reference { color:var(--warn); border-color:var(--warn); }
+    .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+    .tile, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .tile .v { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .tile .l { font-size:12px; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+    @media (max-width:900px) { .grid, .tiles { grid-template-columns:1fr 1fr; } }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    td.num { font-variant-numeric:tabular-nums; }
+    .bar { height:8px; border-radius:4px; background:#0f172a; overflow:hidden; min-width:80px; }
+    .bar > span { display:block; height:100%; }
+    .note { color:var(--muted); font-size:12px; margin-top:10px; }
+    .demo { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Live Monitoring · Dehradun Metro Crowd</h1>
+      <div class="sub">Recent requests compared with the training data (PSI, 10 bins). Refreshes every 5 s.</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="status" class="pill collecting">loading…</span>
+      <a class="btn" href="/">Predictor</a>
+      <a class="btn" href="/monitor" target="_blank">JSON</a>
+    </div>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="v" id="samples">-</div><div class="l">rows in window</div></div>
+    <div class="tile"><div class="v" id="seen">-</div><div class="l">rows seen since start</div></div>
+    <div class="tile"><div class="v" id="rejected">-</div><div class="l">rejected requests (422)</div></div>
+    <div class="tile"><div class="v" id="latency">-</div><div class="l">average latency (ms)</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Feature drift (PSI)</h2>
+      <table><thead><tr><th>feature</th><th>PSI</th><th></th><th>reading</th></tr></thead>
+        <tbody id="psiRows"></tbody></table>
+      <div class="note" id="psiNote"></div>
+    </div>
+    <div class="card">
+      <h2>Traffic by line</h2>
+      <table><thead><tr><th>line</th><th>live share</th><th>training share</th><th>rows</th><th>mean prediction</th></tr></thead>
+        <tbody id="lineRows"></tbody></table>
+      <div class="note">Model: <span id="model">-</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Demo traffic</h2>
+    <div class="demo">
+      <button id="normalBtn" type="button">Send 300 normal requests</button>
+      <button id="driftBtn" type="button">Send 300 drifted requests (nearby_offices +45)</button>
+      <span class="sub" id="demoMsg"></span>
+    </div>
+    <div class="note">Demo rows are drawn from the training distribution (or shifted like the July-August data) and
+      sent to <code>/predict/batch</code>. They are real requests: they count in the metrics and the window.</div>
+  </div>
+</div>
+
+<script>
+const LABEL = v => v > 0.25 ? "big shift" : v > 0.1 ? "moderate" : "stable";
+const COLOR = v => v > 0.25 ? "var(--bad)" : v > 0.1 ? "var(--warn)" : "var(--ok)";
+const STATUS_TEXT = { ok: "No drift", drift: "DRIFT", collecting: "Collecting data", no_reference: "No reference" };
+let reference = null;
+
+function cell(row, text, cls) {
+  const td = document.createElement("td"); td.textContent = text;
+  if (cls) td.className = cls; row.appendChild(td); return td;
+}
+
+async function refresh() {
+  try {
+    const [m, s] = await Promise.all([fetch("/monitor").then(r => r.json()),
+                                      fetch("/metrics").then(r => r.json())]);
+    const st = document.getElementById("status");
+    st.textContent = STATUS_TEXT[m.status] || m.status;
+    st.className = "pill " + m.status;
+    document.getElementById("samples").textContent = m.samples + " / " + m.window_size;
+    document.getElementById("seen").textContent = m.total_seen;
+    document.getElementById("rejected").textContent = s.rejected_total;
+    document.getElementById("latency").textContent = s.avg_latency_ms ?? "-";
+    document.getElementById("model").textContent =
+      m.model_version + (m.registry_version ? " (registry version " + m.registry_version + ")" : "");
+
+    const body = document.getElementById("psiRows"); body.replaceChildren();
+    const cols = Object.keys((reference || {}).columns || m.psi);
+    for (const c of cols) {
+      const v = m.psi[c]; const tr = document.createElement("tr");
+      cell(tr, c);
+      cell(tr, v == null ? "-" : v.toFixed(4), "num");
+      const td = document.createElement("td"); const bar = document.createElement("div"); bar.className = "bar";
+      const fill = document.createElement("span");
+      fill.style.width = v == null ? "0%" : Math.min(100, v / 0.5 * 100) + "%";
+      fill.style.background = v == null ? "transparent" : COLOR(v);
+      bar.appendChild(fill); td.appendChild(bar); tr.appendChild(td);
+      cell(tr, v == null ? "-" : LABEL(v) + (m.drifted.includes(c) ? "  ⚠" : ""));
+      body.appendChild(tr);
+    }
+    document.getElementById("psiNote").textContent = m.status === "no_reference"
+      ? "No reference profile loaded (reports/reference_profile.json)."
+      : m.samples < m.min_samples
+        ? "PSI needs at least " + m.min_samples + " rows in the window (" + m.samples + " so far)."
+        : "Alert above PSI " + m.threshold + ". Bar is full at PSI 0.5.";
+
+    const lines = document.getElementById("lineRows"); lines.replaceChildren();
+    const names = new Set([...Object.keys(m.reference_group_share), ...Object.keys(m.group_share)]);
+    for (const n of [...names].sort()) {
+      const tr = document.createElement("tr"); const g = m.predictions.by_group[n] || {};
+      cell(tr, n);
+      cell(tr, m.group_share[n] != null ? (m.group_share[n] * 100).toFixed(1) + "%" : "-", "num");
+      cell(tr, m.reference_group_share[n] != null ? (m.reference_group_share[n] * 100).toFixed(1) + "%" : "-", "num");
+      cell(tr, g.count ?? 0, "num");
+      cell(tr, g.mean != null ? Math.round(g.mean).toLocaleString() : "-", "num");
+      lines.appendChild(tr);
+    }
+  } catch (e) {
+    document.getElementById("status").textContent = "unreachable";
+  }
+}
+
+function pick(weights) {
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r <= 0) return i; }
+  return weights.length - 1;
+}
+
+function sample(col) {
+  const p = reference.columns[col]; const i = pick(p.expected);
+  const lo = i === 0 ? p.min : p.edges[i - 1];
+  const hi = i === p.expected.length - 1 ? p.max : p.edges[i];
+  return lo + Math.random() * (hi - lo);
+}
+
+async function sendDemo(shift) {
+  const msg = document.getElementById("demoMsg");
+  if (!reference) { msg.textContent = "No reference profile, so no demo traffic."; return; }
+  const lines = Object.keys(reference.group_share);
+  const shares = lines.map(l => reference.group_share[l]);
+  const days = ["weekday", "weekend", "holiday"];
+  const items = [];
+  for (let k = 0; k < 300; k++) {
+    items.push({
+      hour: Math.min(23, Math.max(0, Math.round(sample("hour")))),
+      nearby_offices: Math.min(150, Math.round(sample("nearby_offices")) + shift),
+      temp_c: +sample("temp_c").toFixed(1),
+      rain_mm: Math.max(0, +sample("rain_mm").toFixed(1)),
+      feeder_buses: Math.max(0, Math.round(sample("feeder_buses"))),
+      ticket_price_rs: Math.max(5, Math.round(sample("ticket_price_rs"))),
+      day_type: days[Math.floor(Math.random() * 3)],
+      line: lines[pick(shares)]
+    });
+  }
+  msg.textContent = "sending…";
+  const r = await fetch("/predict/batch", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ items }) });
+  msg.textContent = r.ok ? "sent 300 " + (shift ? "drifted" : "normal") + " requests" : "failed: HTTP " + r.status;
+  refresh();
+}
+
+document.getElementById("normalBtn").onclick = () => sendDemo(0);
+document.getElementById("driftBtn").onclick = () => sendDemo(45);
+fetch("/monitor/reference").then(r => r.ok ? r.json() : null).then(p => { reference = p; refresh(); });
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
+"""

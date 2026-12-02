@@ -115,3 +115,76 @@ def test_metrics_count_predictions_and_rejections(client):
     assert after["rejected_total"] - before["rejected_total"] == 1
     assert after["requests_total"] - before["requests_total"] == 4
     assert after["avg_latency_ms"] is not None and after["model_loaded"] is True
+
+
+# ---------- live monitoring ----------
+
+FIELDS = list(GOOD)
+
+
+@pytest.fixture
+def live(client, small_train):
+    """A live monitor whose reference profile is built from the test's training rows."""
+    from app.monitoring import LiveMonitor
+    from mp290.monitor import reference_profile
+    profile = reference_profile(small_train, NUMERIC, group_col="line")
+    service.monitor = LiveMonitor(profile, window=500, min_samples=50)
+    yield small_train
+    service.monitor = None
+
+
+def rows_of(df, shift_offices=0):
+    items = df[FIELDS].to_dict("records")
+    for item in items:
+        item["nearby_offices"] = min(150, int(item["nearby_offices"]) + shift_offices)
+    return items
+
+
+def test_monitor_collects_before_judging(client, live):
+    client.post("/predict/batch", json={"items": rows_of(live.head(10))})
+    body = client.get("/monitor").json()
+    assert body["status"] == "collecting" and body["samples"] == 10 and body["psi"] == {}
+
+
+def test_monitor_ok_for_training_like_traffic(client, live):
+    client.post("/predict/batch", json={"items": rows_of(live)})
+    body = client.get("/monitor").json()
+    assert body["status"] == "ok" and body["drifted"] == []
+    assert set(body["psi"]) == set(NUMERIC)
+    assert body["predictions"]["count"] == len(live)
+
+
+def test_monitor_flags_shifted_feature(client, live):
+    client.post("/predict/batch", json={"items": rows_of(live, shift_offices=60)})
+    body = client.get("/monitor").json()
+    assert body["status"] == "drift" and body["drifted"][0] == "nearby_offices"
+
+
+def test_single_predictions_feed_the_monitor(client, live):
+    client.post("/predict", json=GOOD)
+    assert client.get("/monitor").json()["samples"] == 1
+
+
+def test_monitor_without_reference_profile(client):
+    from app.monitoring import LiveMonitor
+    service.monitor = LiveMonitor(None)
+    try:
+        assert client.get("/monitor").json()["status"] == "no_reference"
+        assert client.get("/monitor/reference").status_code == 404
+    finally:
+        service.monitor = None
+
+
+def test_live_psi_matches_the_pipeline(small_train):
+    from app.monitoring import live_psi
+    from mp290.monitor import column_profile, psi_from_profile
+    col = column_profile(small_train["nearby_offices"])
+    values = small_train["nearby_offices"] + 30
+    assert live_psi(col, values) == psi_from_profile(col, values)
+
+
+def test_monitor_pages(client, live):
+    page = client.get("/monitor/ui")
+    assert page.status_code == 200 and "Live Monitoring" in page.text
+    assert client.get("/monitor/reference").json()["columns"].keys() == set(NUMERIC)
+    assert "registry_version" in client.get("/health").json()
