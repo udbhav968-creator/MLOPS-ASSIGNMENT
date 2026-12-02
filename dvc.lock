@@ -1,0 +1,186 @@
+schema: '2.0'
+stages:
+  reference_profile:
+    cmd: python -m mp290.reference
+    deps:
+    - path: data/raw/holdout_features.csv
+      hash: md5
+      md5: 487671d2d76c7a96d2db399f81817e7b
+      size: 14611
+    - path: data/raw/train.csv
+      hash: md5
+      md5: 4eeb036e23b2fdcaf8a5ae64a80ef7e5
+      size: 70401
+    - path: src/mp290/cleaning.py
+      hash: md5
+      md5: dc9d3d532347538a3908e255850bb20f
+      size: 1666
+    - path: src/mp290/monitor.py
+      hash: md5
+      md5: e0bd8edcb17958fd96d28e1710ff1fcc
+      size: 3631
+    - path: src/mp290/profiling.py
+      hash: md5
+      md5: c4165ae47084d698858cfb79ef09c6bc
+      size: 7107
+    - path: src/mp290/reference.py
+      hash: md5
+      md5: adb427aaaa7f4b8ff6dff1d7ea7fe783
+      size: 1694
+    params:
+      params.yaml:
+        features:
+          numeric:
+          - hour
+          - nearby_offices
+          - temp_c
+          - rain_mm
+          - feeder_buses
+          - ticket_price_rs
+          categorical:
+          - day_type
+          - line
+          target: entries_per_hour
+          group_column: line
+        monitoring:
+          psi_bins: 10
+          psi_alert_threshold: 0.25
+    outs:
+    - path: reports/reference_profile.json
+      hash: md5
+      md5: dc0fa01d3bafd85c1efc3963991649b4
+      size: 3043
+  train_monitor_retrain:
+    cmd: python -m mp290.pipeline
+    deps:
+    - path: data/raw/holdout_features.csv
+      hash: md5
+      md5: 487671d2d76c7a96d2db399f81817e7b
+      size: 14611
+    - path: data/raw/later.csv
+      hash: md5
+      md5: 92f3f647d6efea45ce74246f9eabc5ca
+      size: 20501
+    - path: data/raw/train.csv
+      hash: md5
+      md5: 4eeb036e23b2fdcaf8a5ae64a80ef7e5
+      size: 70401
+    - path: src/mp290/cleaning.py
+      hash: md5
+      md5: dc9d3d532347538a3908e255850bb20f
+      size: 1666
+    - path: src/mp290/model.py
+      hash: md5
+      md5: 573e46e6232e516481d5379b1439ef6b
+      size: 1821
+    - path: src/mp290/monitor.py
+      hash: md5
+      md5: e0bd8edcb17958fd96d28e1710ff1fcc
+      size: 3631
+    - path: src/mp290/pipeline.py
+      hash: md5
+      md5: 0fbc286e99f93ecf30b7d68042bb40d9
+      size: 8897
+    - path: src/mp290/profiling.py
+      hash: md5
+      md5: c4165ae47084d698858cfb79ef09c6bc
+      size: 7107
+    - path: src/mp290/registry.py
+      hash: md5
+      md5: 3b2daa916b952a0d9f013960ed777598
+      size: 8623
+    - path: src/mp290/retrain.py
+      hash: md5
+      md5: 6a0bc66e3f49a8f9b3edc3b36546f4c4
+      size: 4461
+    - path: src/mp290/train.py
+      hash: md5
+      md5: 29d7bc3095c6672619d0c6559ce766e3
+      size: 4185
+    params:
+      params.yaml:
+        features:
+          numeric:
+          - hour
+          - nearby_offices
+          - temp_c
+          - rain_mm
+          - feeder_buses
+          - ticket_price_rs
+          categorical:
+          - day_type
+          - line
+          target: entries_per_hour
+          group_column: line
+        mlflow:
+          tracking_uri: sqlite:///mlflow.db
+          experiment_name: G134_MP290_metro_crowd
+          registered_model_name: mp290-entries-per-hour
+        monitoring:
+          psi_bins: 10
+          psi_alert_threshold: 0.25
+        retrain:
+          first_fraction: 0.7
+          promotion_min_improvement: 0.08
+          recent_weights:
+          - 1
+          - 3
+          - 5
+          - 10
+          - 20
+          - 50
+          - 100
+        train:
+          test_size: 0.2
+          random_state: 42
+          candidates:
+          - name: ridge
+            model: ridge
+            alpha: 1.0
+            poly_degree: 1
+          - name: ridge_poly2
+            model: ridge
+            alpha: 1.0
+            poly_degree: 2
+          - name: gradient_boost
+            model: gbr
+            n_estimators: 200
+            max_depth: 3
+          - name: random_forest
+            model: rf
+            n_estimators: 300
+            max_depth:
+    outs:
+    - path: mlflow.db
+      hash: md5
+      md5: 993e2a4c642342512229da242279e46e
+      size: 1056768
+    - path: models/archive
+      hash: md5
+      md5: 32789624e5b38a85f1bc0813d26772ca.dir
+      size: 7956
+      nfiles: 2
+    - path: models/model.joblib
+      hash: md5
+      md5: be86b6019e1a0a4a7d9694118fb59b98
+      size: 4010
+    - path: models/model_meta.json
+      hash: md5
+      md5: be0493ada4ec9b4072f09a59f11b79ef
+      size: 207
+    - path: predictions/holdout_predictions.csv
+      hash: md5
+      md5: 1dc96dfa3b960d1dd1458fa65d1be719
+      size: 3771
+    - path: reports/drift_report.md
+      hash: md5
+      md5: 02c0e25be0cb5f9007cf2c9f0ccbd644
+      size: 1444
+    - path: reports/findings.yaml
+      hash: md5
+      md5: 44a30c319d3e3e73f5f716e92980d5f8
+      size: 1323
+    - path: reports/model_history.jsonl
+      hash: md5
+      md5: 38ec2f32de710dfb7e1125bde817624d
+      size: 453

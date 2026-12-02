@@ -33,7 +33,7 @@ data_issues:
     true_levels: null
 tracking:
   experiment_name: G134_MP290_metro_crowd
-  best_run_id: 2c87bf29881245adb59da0ca1047bff6
+  best_run_id: a7ebb4b867614836879c0cbb7ca5b37d
   registered_model_name: mp290-entries-per-hour
   champion_version: 2
 monitoring:

@@ -1,0 +1,3 @@
+{"time": "2026-12-02T18:31:42Z", "event": "register", "version": "1", "stage": "v1", "run_id": "a7ebb4b867614836879c0cbb7ca5b37d", "mae_val": 130.38}
+{"time": "2026-12-02T18:31:42Z", "event": "register", "version": "2", "stage": "v2", "run_id": "2c1b3d9e3cc944678a44d7b8275e29d4", "mae_check": 204.01}
+{"time": "2026-12-02T18:31:42Z", "event": "champion", "to_version": "2", "reason": "promotion rule: check-set MAE v1 512.36, v2 204.01 -> promote"}
