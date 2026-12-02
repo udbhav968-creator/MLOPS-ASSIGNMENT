@@ -37,3 +37,7 @@ outputs:
   model_path: models/model.joblib
   findings: reports/findings.yaml
   predictions: predictions/holdout_predictions.csv
+  reference_profile: reports/reference_profile.json
+  model_archive: models/archive
+  model_meta: models/model_meta.json
+  model_history: reports/model_history.jsonl
