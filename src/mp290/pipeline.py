@@ -9,6 +9,11 @@ Runs the whole pipeline end to end and writes every output the tool reads:
   4. PSI cleaned-train vs later, v1 MAE per line             -> monitoring
   5. v2 retrain, promotion rule, champion alias              -> monitoring
   6. champion -> models/model.joblib, holdout predictions    -> predictions/
+  7. every version -> models/archive/, model_meta.json and
+     reports/model_history.jsonl, so `python -m mp290.registry restore` can
+     roll the champion back without retraining
+
+`dvc repro` runs this as the train_monitor_retrain stage of dvc.yaml.
 """
 
 import joblib
@@ -22,6 +27,7 @@ from mp290.cleaning import clean_train
 from mp290.config import feature_lists, load_params, path_of
 from mp290.monitor import mae_by_group, psi_table
 from mp290.profiling import run_all_checks
+from mp290.registry import append_history, archive_path, output_path, write_meta
 from mp290.retrain import retrain_v2
 from mp290.train import setup_mlflow, train_v1
 
@@ -92,6 +98,9 @@ def main() -> dict:
     preds.to_csv(pred_path, index=False)
     print(f"  saved {model_path.name} and {len(preds)} predictions")
 
+    print("[7] model archive, metadata and history (for restore / rollback)")
+    save_versions(params, name, v1, v2)
+
     findings = {
         "group_id": "G134",
         "problem_id": "MP290",
@@ -123,6 +132,34 @@ def main() -> dict:
                       encoding="utf-8")
     print(f"  wrote {report.relative_to(path_of('.'))}")
     return findings
+
+
+def save_versions(params: dict, name: str, v1: dict, v2: dict) -> None:
+    """Keep every registered version on disk, and record what happened in this run."""
+    archive_dir = output_path(params, "model_archive")
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    for old in archive_dir.glob("model_v*.joblib"):     # versions are renumbered every run
+        old.unlink()
+    for v in (v1, v2):
+        joblib.dump(v["model"], archive_path(archive_dir, v["version"]))
+
+    champion = str(v2["champion_version"])
+    champion_run = v2["run_id"] if champion == str(v2["version"]) else v1["run_id"]
+    write_meta(output_path(params, "model_meta"), name, champion, champion_run, "pipeline")
+
+    history = output_path(params, "model_history")
+    history.unlink(missing_ok=True)                     # the registry was reset: start a fresh history
+    append_history(history, {"event": "register", "version": str(v1["version"]), "stage": "v1",
+                             "run_id": v1["run_id"], "mae_val": round(v1["mae_val"], 2)})
+    append_history(history, {"event": "register", "version": str(v2["version"]), "stage": "v2",
+                             "run_id": v2["run_id"], "mae_check": round(v2["mae_v2"], 2)})
+    decision = "promote" if v2["promote"] else "keep"
+    append_history(history, {"event": "champion", "to_version": champion, "reason":
+                             f"promotion rule: check-set MAE v1 {v2['mae_v1']:.2f}, "
+                             f"v2 {v2['mae_v2']:.2f} -> {decision}"})
+    print(f"  archived versions {v1['version']} and {v2['version']} in {archive_dir.name}/; "
+          f"champion = version {champion}")
+    print(f"  wrote {output_path(params, 'model_meta').name} and {history.name}")
 
 
 def psi_label(value: float) -> str:

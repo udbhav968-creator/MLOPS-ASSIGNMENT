@@ -1,0 +1,63 @@
+# Reproducible pipeline. `dvc repro` reruns only the stages whose inputs changed
+# (data, code or the params.yaml sections listed), and `dvc dag` draws the graph.
+#
+# The raw CSVs are DVC-tracked (data/raw/*.csv.dvc). Every output here is small
+# and kept in git (cache: false), because the marking tool reads them from git.
+# Without DVC, the same two stages are:
+#   python -m mp290.reference
+#   python -m mp290.pipeline
+
+stages:
+  reference_profile:
+    cmd: python -m mp290.reference
+    deps:
+      - data/raw/train.csv
+      - data/raw/holdout_features.csv
+      - src/mp290/reference.py
+      - src/mp290/monitor.py
+      - src/mp290/cleaning.py
+      - src/mp290/profiling.py
+    params:
+      - features
+      - monitoring
+    outs:
+      - reports/reference_profile.json:
+          cache: false
+
+  train_monitor_retrain:
+    cmd: python -m mp290.pipeline
+    deps:
+      - data/raw/train.csv
+      - data/raw/later.csv
+      - data/raw/holdout_features.csv
+      - src/mp290/pipeline.py
+      - src/mp290/cleaning.py
+      - src/mp290/profiling.py
+      - src/mp290/model.py
+      - src/mp290/train.py
+      - src/mp290/monitor.py
+      - src/mp290/retrain.py
+      - src/mp290/registry.py
+    params:
+      - features
+      - train
+      - retrain
+      - monitoring
+      - mlflow
+    outs:
+      - mlflow.db:
+          cache: false
+      - models/model.joblib:
+          cache: false
+      - models/archive:
+          cache: false
+      - models/model_meta.json:
+          cache: false
+      - predictions/holdout_predictions.csv:
+          cache: false
+      - reports/findings.yaml:
+          cache: false
+      - reports/drift_report.md:
+          cache: false
+      - reports/model_history.jsonl:
+          cache: false
