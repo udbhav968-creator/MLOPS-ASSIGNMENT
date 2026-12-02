@@ -235,6 +235,49 @@ Exit code **0** = no drift, **1** = drift alert, **2** = missing columns, so a s
 
 ---
 
+## 📡 Monitoring, Pipelines & Model Restore (v1.2)
+
+### Live drift monitoring: `GET /monitor` and `/monitor/ui`
+Every request that reaches the model joins a rolling window of the last **1,000** rows. `/monitor` compares that window with the training data, feature by feature, using the **same PSI** as the pipeline, and reports `ok`, `drift` (with the drifted features), `collecting` or `no_reference`. It also shows live traffic per metro line against the training mix, and the mean prediction per line.
+
+* The comparison uses **`reports/reference_profile.json`**: the PSI bin edges and training shares of each feature, built by `python -m mp290.reference`. It reproduces the pipeline's PSI exactly (`nearby_offices` 4.3858 on `later.csv`), so the service needs no training data.
+* No verdict below **200** rows: with no drift at all, PSI is about 0.22 on 50 rows (too close to the 0.25 alert) but 0.05 on 200 rows.
+* **`/monitor/ui`** is a dashboard that refreshes every 5 s. Its demo buttons send 300 normal or 300 drifted requests (`nearby_offices` +45, like July-August) through `/predict/batch`, so you can watch the status change.
+* The window is in memory (per process; on Vercel, per serverless instance). Only feature values and predictions are kept. `MONITOR_WINDOW` and `MONITOR_MIN_SAMPLES` change the sizes.
+
+### Scheduled monitoring: `.github/workflows/monitor.yml`
+Every Monday at 08:47 IST, and on demand from the **Actions** tab (**monitor → Run workflow**), GitHub Actions checks the newest data in the repository (`holdout_features.csv` by default) against the reference profile. It writes the PSI table to the job summary, uploads `drift-report.json`, and raises a **warning annotation** on drift instead of a red build, because drift calls for a person to decide.
+
+```powershell
+python -m mp290.drift_check data/raw/holdout_features.csv --reference reports/reference_profile.json
+```
+
+### Reproducible pipeline: `dvc.yaml`
+Two DVC stages, each re-run only when its inputs (data, code or `params.yaml` sections) change:
+
+| Stage | Command | Outputs (kept in git) |
+|---|---|---|
+| `reference_profile` | `python -m mp290.reference` | `reports/reference_profile.json` |
+| `train_monitor_retrain` | `python -m mp290.pipeline` | `mlflow.db`, `models/`, predictions, `findings.yaml`, drift report, model history |
+
+```powershell
+dvc repro      # runs what changed; `dvc dag` shows the graph; `dvc status` says what is out of date
+```
+
+### Restore (roll back) the champion: `python -m mp290.registry`
+The pipeline now keeps every registered version in **`models/archive/`**, records the serving version in `models/model_meta.json`, and logs every registration and champion change in `reports/model_history.jsonl`.
+
+```powershell
+python -m mp290.registry list                                     # versions, metrics, @champion
+python -m mp290.registry rollback --version 1 --reason "incident" # serve v1 again
+python -m mp290.registry restore --version 2                      # back to the promoted model
+python -m mp290.registry history
+```
+
+A restore copies the archived model into `models/model.joblib` (falling back to the MLflow artifacts), checks it loads, and only then moves the `@champion` alias and writes the history, so a failed restore changes nothing. Restart the API to serve the restored model. `/health` shows `registry_version`. `findings.yaml` keeps the promotion rule's decision, so restore that version before committing; the self-check flags a mismatch.
+
+---
+
 ## 🐳 Docker & Kubernetes Infrastructure
 
 ### Containerization (`Dockerfile`)
@@ -269,6 +312,8 @@ kubectl get pods -l app=mp290-api
 ├── Dockerfile, .dockerignore     # Container definition with layer caching
 ├── vercel.json, .vercelignore    # Vercel serverless deployment specifications
 ├── .github/workflows/ci.yml      # Automated GitHub Actions test workflow
+├── .github/workflows/monitor.yml # Weekly scheduled drift monitoring (job summary + artifact)
+├── dvc.yaml                      # Reproducible DVC pipeline (reference profile, train/monitor/retrain)
 ├── k8s/
 │   ├── deployment.yaml           # Kubernetes Deployment (3 replicas, probes)
 │   └── service.yaml              # Kubernetes Service (port 80 -> 8000)
@@ -278,7 +323,8 @@ kubectl get pods -l app=mp290-api
 │   └── model.joblib              # Bundled champion model artifact
 ├── app/
 │   ├── __init__.py
-│   └── main.py                   # FastAPI service with web dashboard & JSON logging
+│   ├── main.py                   # FastAPI service with web dashboard & JSON logging
+│   └── monitoring.py             # Live drift monitor behind /monitor and /monitor/ui
 ├── data/raw/
 │   ├── train.csv.dvc             # DVC metadata & MD5 hash for train.csv
 │   ├── later.csv.dvc             # DVC metadata & MD5 hash for later.csv
@@ -295,19 +341,27 @@ kubectl get pods -l app=mp290-api
 │   ├── retrain.py                # v2 recency-weighted retraining & promotion rule
 │   ├── pipeline.py               # Complete end-to-end orchestration pipeline
 │   ├── drift_check.py            # PSI drift alert command for new data (exit code 1 = drift)
+│   ├── reference.py              # Builds the reference profile used by all drift monitoring
+│   ├── registry.py               # List versions, restore / roll back the champion, history
 │   └── selfcheck.py              # Pre-submission rubric compliance verification
 ├── tests/
 │   ├── conftest.py               # Synthetic fixtures (no CSV reads in tests)
 │   ├── test_data_checks.py       # Data audit & cleaning unit tests
 │   ├── test_monitoring.py        # PSI and 8% promotion rule assertion tests
-│   └── test_api.py               # TestClient endpoint & rule validation tests
+│   ├── test_api.py               # TestClient endpoint, rule, batch and live-monitor tests
+│   ├── test_registry.py          # Restore / rollback with a fake MLflow client
+│   └── test_dvc_pipeline.py      # dvc.yaml commands, inputs, params and outputs stay valid
 ├── models/
-│   └── model.joblib              # Champion model binary (@champion alias)
+│   ├── model.joblib              # Champion model binary (@champion alias)
+│   ├── model_meta.json           # Which registry version model.joblib is
+│   └── archive/                  # Every registered version (model_v1, model_v2) for rollback
 ├── predictions/
 │   └── holdout_predictions.csv   # September holdout predictions (record_id,prediction)
 ├── reports/
 │   ├── findings.yaml             # Complete marked answers form
-│   └── drift_report.md           # Formatted drift and retraining metrics tables
+│   ├── drift_report.md           # Formatted drift and retraining metrics tables
+│   ├── reference_profile.json    # Training PSI bins and shares (drift without the training data)
+│   └── model_history.jsonl       # Every registration and champion change
 ├── mlflow.db                     # SQLite MLflow tracking backend & model registry
 └── docs/
     ├── TEAM_PLAN.md                       # Sequential commit workflow per group member
@@ -336,7 +390,8 @@ pip install -e .
 # 2. Audit the 7 Data Problems
 python -m mp290.profiling
 
-# 3. Execute Complete MLOps Pipeline End-to-End
+# 3. Execute Complete MLOps Pipeline End-to-End (or: dvc repro)
+python -m mp290.reference
 python -m mp290.pipeline
 
 # 4. Run the Full Test Suite
@@ -347,11 +402,15 @@ python -m mp290.selfcheck
 
 # 5b. Drift check on new data (exit code 1 = drift alert)
 python -m mp290.drift_check data/raw/later.csv
+python -m mp290.drift_check data/raw/holdout_features.csv --reference reports/reference_profile.json
+
+# 5c. Model registry: versions, rollback, history
+python -m mp290.registry list
 
 # 6. Launch Experiment Tracking UI
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 
-# 7. Start Local API Service
+# 7. Start Local API Service (monitoring dashboard: http://localhost:8000/monitor/ui)
 uvicorn app.main:app --port 8000
 ```
 
