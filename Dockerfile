@@ -14,7 +14,7 @@ COPY params.yaml .
 COPY src/ src/
 COPY app/ app/
 COPY reports/ reports/
-COPY models/model.joblib models/model.joblib
+COPY models/ models/
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

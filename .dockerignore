@@ -6,7 +6,6 @@ mlruns
 mlartifacts
 mlflow.db
 predictions
-reports
 tests
 .pytest_cache
 **/__pycache__
